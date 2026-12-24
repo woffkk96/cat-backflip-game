@@ -15,3 +15,8 @@ master still 定版 → 每動作 sprite sheet → 切格去白底去白邊 → 
 ## 交付
 - 新圖放 `assets/`，檔名講明用途；唔好改 code（index.html 歸 Copilot）
 - 每批交付附 contact sheet 俾管理者驗收：冇白邊、腳貼地、表情啱、大小一致
+
+## Token 節省
+- 報告簡短，唔好長篇 QC 表；QC 數字只報唔合格項
+- 生成圖片前定版參考，減少重生；一次生成一批
+- 簡單任務用平模型分流配額
