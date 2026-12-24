@@ -1,0 +1,3125 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>我家的貓會後空翻</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/cat-forge-atlas.webp">
+<link rel="preload" as="image" href="assets/spectator-sprites.webp">
+<link rel="preload" as="image" href="assets/courtyard-bg.webp">
+<link rel="preload" as="image" href="assets/saiyan-cat.webp">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#7ecbf2; --bg2:#dff3c8; --panel:#fffdf4; --panel2:#fff3d6;
+    --ink:#3d2b1a; --muted:#7a5c3e; --line:#e5cfa3;
+    --coral:#ff6b4a; --coral-d:#e04e2e; --teal:#0ea5a4; --gold:#f5b921;
+    --good:#16a34a; --bad:#dc2626; --shadow:0 18px 44px rgba(34,29,69,.20);
+    --bar-h:15px; --bar-radius:999px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#173a5e; --bg2:#1d4a3a; --shadow:0 18px 44px rgba(0,0,0,.45); }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    background:linear-gradient(180deg,#16324e,#24425f);
+    color:var(--ink);
+    min-height:100dvh;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  /* full-bleed portrait phone column, centred on desktop */
+  .app{
+    max-width:560px;margin:0 auto;height:100dvh;min-height:100dvh;
+    display:flex;flex-direction:column;
+    background:#24425f;box-shadow:0 0 44px rgba(0,0,0,.45);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .topband{
+    flex:0 0 auto;height:30px;background:#16324e;color:rgba(255,255,255,.75);
+    display:flex;align-items:center;justify-content:flex-end;
+    padding:0 14px;font-size:11px;font-weight:700;letter-spacing:.04em;
+  }
+  button{font-family:inherit;cursor:pointer}
+  /* ---------- header over sky: logo + level badge ---------- */
+  .topbar{
+    flex:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
+    padding:8px 14px 6px;
+    background:
+      radial-gradient(34% 90% at 88% 108%,rgba(255,255,255,.95) 55%,transparent 72%),
+      radial-gradient(22% 70% at 70% 118%,rgba(255,255,255,.8) 55%,transparent 72%),
+      linear-gradient(180deg,#4db3f2,#8fd4fa 70%,#bdeaff);
+  }
+  .logo{font-weight:900;transform:rotate(-2deg);line-height:1.04;pointer-events:none}
+  .logo .l1,.logo .l2{letter-spacing:.01em;
+    text-shadow:2px 0 0 #4a2a12,-2px 0 0 #4a2a12,0 2px 0 #4a2a12,0 -2px 0 #4a2a12,
+      1.4px 1.4px 0 #4a2a12,-1.4px 1.4px 0 #4a2a12,1.4px -1.4px 0 #4a2a12,-1.4px -1.4px 0 #4a2a12}
+  .logo .l1{font-size:clamp(26px,7.4vw,36px);color:#f96d1b}
+  .logo .l2{font-size:clamp(30px,8.6vw,42px);color:#08998c}
+  .logo .paw{display:inline-block;width:.58em;height:.58em;vertical-align:-.02em;margin-left:.06em}
+  .top-right{display:flex;flex-direction:column;align-items:flex-end;gap:7px;padding-top:3px}
+  .level-chip{
+    background:#33506e;color:#fff;border-radius:999px;
+    padding:6px 15px;font-weight:900;font-size:14.5px;white-space:nowrap;
+    box-shadow:0 2px 6px rgba(22,50,78,.35);
+    font-variant-numeric:tabular-nums;transform-origin:right center;
+  }
+  .icon-row{display:flex;gap:8px}
+  .iconbtn{
+    width:38px;height:38px;border-radius:11px;border:none;
+    background:#fff;color:#24425f;font-size:18px;font-weight:900;
+    box-shadow:0 2px 6px rgba(22,50,78,.30);transition:transform .24s;
+    display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .iconbtn:active{transform:translateY(2px)}
+  .iconbtn.demo-btn{width:auto;padding:0 11px;font-size:13.5px;background:#fff3d6;color:#9a4a08;
+    border:2px solid #f5b921}
+
+  /* ---------- navy stats bar ---------- */
+  .hud{
+    flex:0 0 auto;display:flex;align-items:center;background:#2e4a66;
+    padding:8px 6px;
+  }
+  .stat{flex:1 1 0;min-width:0;text-align:center;font-size:13.5px;font-weight:900;color:#fff;
+    white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.25}
+  .stat .v{color:#fff;font-size:15px}
+  .stat .ic{margin-right:3px}
+  .streak-note{flex:0 0 auto;background:#33506e;color:#cfe6f7;
+    font-size:11px;font-weight:700;line-height:1.35;text-align:center;
+    padding:3px 10px 5px;font-variant-numeric:tabular-nums}
+  .streak-note b{color:#ffd166}
+
+  /* ---------- stage: hand-drawn courtyard ---------- */
+  .stage-wrap{
+    position:relative;flex:1 1 auto;min-height:340px;overflow:hidden;
+    background:#79c9f2 url("assets/courtyard-bg.webp") center 58% / cover no-repeat;
+  }
+  #pixiHost{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
+  #pixiHost canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:auto}
+  .pixi-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:900;text-align:center;padding:24px;line-height:1.7}
+  /* white wind card, top-right */
+  .chip{
+    position:absolute;z-index:5;background:rgba(255,255,255,.96);color:#1e3a5f;
+    border:2px solid #33506e;border-radius:13px;padding:6px 12px 7px;
+    font-weight:900;font-size:15px;line-height:1.3;
+    box-shadow:0 3px 8px rgba(22,50,78,.28);
+    pointer-events:none;font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  #windChip{top:12px;right:12px;transition:background .3s;transform-origin:right center;text-align:left}
+  #windChip.gust{background:#ffe1d6;border-color:#b91c1c;color:#7f1d1d}
+  #windChip .arrow{color:#1e3a5f;font-size:16px}
+  #windChip .flag{display:inline-block;width:30px;height:15px;margin-right:7px;vertical-align:-2px;
+    background:repeating-linear-gradient(90deg,#f97316 0 8px,#fff 8px 16px);
+    clip-path:polygon(0 0,100% 22%,100% 78%,0 100%);border-radius:2px;
+    filter:drop-shadow(0 0 1.2px rgba(51,80,110,.85))}
+  #windChip .ms{color:#1e3a5f}
+  #windChip .effect{font-size:11.5px;color:#0b6e6d;line-height:1.25}
+  #windChip.gust .effect{color:#b91c1c}
+  /* warm grade over the canvas only: one colour temperature for
+     background + characters, so nobody looks pasted on */
+  .grade{position:absolute;inset:0;z-index:3;pointer-events:none;
+    background:
+      radial-gradient(120% 90% at 50% 38%,transparent 55%,rgba(90,50,16,.28) 100%),
+      linear-gradient(180deg,rgba(255,190,110,.20),rgba(255,160,80,.06) 42%,rgba(120,70,30,.16));
+    mix-blend-mode:soft-light}
+  .demo-banner{position:absolute;z-index:5;top:12px;left:12px;
+    background:rgba(22,50,78,.92);color:#ffd166;border:2px solid #f5b921;
+    border-radius:12px;padding:6px 11px;font-size:13px;font-weight:900;
+    line-height:1.35;pointer-events:none;box-shadow:0 3px 8px rgba(22,50,78,.35)}
+  .demo-banner[hidden]{display:none}
+  .demo-banner small{display:block;color:#fff;font-size:11px;font-weight:700}
+
+  /* gust warning banner */
+  .gust-warn{
+    position:absolute;z-index:4;left:50%;bottom:200px;transform:translateX(-50%) scale(.8) rotate(-2deg);
+    background:linear-gradient(180deg,#ff8c42,#e04e2e);color:#fff7d6;
+    border:3px solid #3d2b1a;border-radius:14px;padding:5px 18px;
+    font-size:21px;font-weight:900;letter-spacing:.04em;white-space:nowrap;
+    box-shadow:0 4px 0 rgba(61,43,26,.9);pointer-events:none;
+    opacity:0;transition:opacity .3s,transform .3s;
+    text-shadow:1.5px 1.5px 0 #7c2d12;
+  }
+  .gust-warn.show{opacity:1;transform:translateX(-50%) scale(1) rotate(-2deg);
+    animation:gustflash .64s ease-in-out infinite alternate}
+  @keyframes gustflash{from{filter:brightness(1)}to{filter:brightness(1.22)}}
+
+  /* rotation gauge, centre-lower over the yard */
+  .gauge{
+    position:absolute;z-index:4;left:57%;transform:translateX(-50%);bottom:108px;
+    width:min(126px,38%);pointer-events:none;text-align:center;
+    display:flex;flex-direction:column;align-items:center;
+    filter:drop-shadow(0 2px 0 rgba(255,253,244,.85));
+  }
+  .gauge svg{display:block;width:100%;height:auto}
+  .gauge .deg{font-size:13.5px;font-weight:900;color:#1e3a5f;line-height:1.2;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+    background:rgba(255,253,244,.92);border:2px solid #3d2b1a;border-radius:999px;
+    padding:1px 9px;display:inline-block;order:-1;margin-bottom:-7px;position:relative;z-index:1;
+    min-width:132px;text-align:center}
+  .gauge .deg b{color:#e04e2e}
+
+  /* ---------- overlays ---------- */
+  .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    background:rgba(23,58,94,.45);backdrop-filter:blur(3px);padding:12px}
+  .overlay[hidden]{display:none}
+  .card{background:var(--panel);color:var(--ink);border-radius:22px;box-shadow:var(--shadow);
+    max-width:520px;width:100%;max-height:calc(100dvh - 24px);overflow:auto;padding:18px 18px 14px;will-change:transform,opacity}
+  .card h1{margin:0 0 4px;font-size:25px;font-weight:900;line-height:1.25}
+  .card h1 .accent{color:var(--coral-d)}
+  .card p.sub{margin:0 0 12px;color:var(--muted);font-weight:700;font-size:14px;line-height:1.55}
+  .steps{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+  .steps li{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);
+    border:1.5px solid var(--line);border-radius:16px;padding:9px 11px;
+    font-size:14px;font-weight:700;line-height:1.5}
+  .steps .n{flex:0 0 auto;width:27px;height:27px;border-radius:50%;background:var(--coral);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;margin-top:1px}
+  .steps b{color:var(--coral-d)}
+  .bigbtn{display:block;width:100%;border:none;border-radius:18px;padding:14px 18px;
+    background:linear-gradient(180deg,#ff8465,var(--coral) 55%,var(--coral-d));
+    color:#fff;font-size:19px;font-weight:900;letter-spacing:.04em;
+    box-shadow:0 8px 0 #b23a20,0 14px 26px rgba(224,78,46,.35);min-height:56px;
+    transition:transform .2s,box-shadow .2s}
+  .bigbtn:active{transform:translateY(5px);box-shadow:0 3px 0 #b23a20}
+  #resultOverlay{align-items:flex-end;background:rgba(23,58,94,.32)}
+  .result-card{max-width:560px;padding:14px}
+  .result-top{display:flex;gap:13px}
+  .result-top img{width:104px;aspect-ratio:4/5;object-fit:cover;align-self:flex-start;border-radius:14px;flex:0 0 auto;
+    border:2px solid var(--line);background:#aee3ff}
+  .result-main{flex:1 1 auto;min-width:0;align-self:center}
+  .rating{font-size:23px;font-weight:900;line-height:1.28;transform-origin:left center;
+    text-shadow:1.5px 0 0 #4a2a12,-1.5px 0 0 #4a2a12,0 1.5px 0 #4a2a12,0 -1.5px 0 #4a2a12,
+      1px 1px 0 #4a2a12,-1px 1px 0 #4a2a12,1px -1px 0 #4a2a12,-1px -1px 0 #4a2a12}
+  .rating.tier-fail{color:#7d9db8}
+  .rating.tier-success{color:#f96d1b}
+  .rating.tier-master{color:#e8930c}
+  .rating.tier-saiyan{color:#f5b921;font-size:26px}
+  .zhou-line[hidden]{display:none}
+  .zhou-line{margin-top:5px;font-size:19px;font-weight:900;color:#1e3a5f;line-height:1.2;
+    font-variant-numeric:tabular-nums}
+  .zhou-line .zhou{font-size:34px;color:var(--coral-d)}
+  .fail-line[hidden]{display:none}
+  .fail-line{margin-top:6px;font-size:17px;font-weight:900;color:#0b6e6d;line-height:1.3}
+  .deg-line{margin-top:5px;font-size:15px;font-weight:900;color:#5b7a94;line-height:1.25;
+    font-variant-numeric:tabular-nums}
+  .result-card.tier-saiyan .deg-line,.result-card.tier-master .deg-line{color:#9a6a12}
+  .result-card.tier-fail{border:3px solid #8fb3cc;background:#eef3f8}
+  .result-card.tier-master{border:3px solid var(--gold)}
+  .result-card.tier-saiyan{border:3px solid var(--gold);background:#fff8e1}
+  .result-card.tier-saiyan .zhou-line .zhou{color:#d97706}
+  .share-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .share-row button,.share-row a{flex:1 1 auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    border-radius:14px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);
+    font-size:14px;font-weight:900;text-decoration:none;padding:7px 11px;transition:transform .24s}
+  .share-row button:active,.share-row a:active{transform:scale(.97)}
+  .share-row .primary{flex:1 1 100%;background:linear-gradient(180deg,#ff8465,var(--coral) 55%,var(--coral-d));
+    color:#fff;border:none;font-size:16.5px;min-height:52px;box-shadow:0 6px 0 #b23a20}
+  .share-row .primary:active{transform:translateY(4px);box-shadow:0 2px 0 #b23a20}
+  .share-row .again{flex:1 1 100%;background:var(--teal);color:#fff;border:none;font-size:16.5px;min-height:52px;
+    box-shadow:0 6px 0 #0b6e6d}
+  .share-row .again:active{transform:translateY(4px);box-shadow:0 2px 0 #0b6e6d}
+  .result-card.demo .share-row > *:not(.again){display:none}
+  .demo-start{display:block;width:100%;margin-top:9px;border:2.5px solid #f5b921;
+    border-radius:16px;padding:11px 14px;background:#fff3d6;color:#9a4a08;
+    font-size:16px;font-weight:900;min-height:50px}
+  .demo-start:active{transform:translateY(2px)}
+
+  /* ---------- in-stage thumb controls ---------- */
+  .speech{
+    position:absolute;z-index:5;left:12px;bottom:58px;width:min(60%,248px);
+    background:#fff;color:#1e3a5f;border:2.5px solid #3d2b1a;border-radius:15px;
+    padding:8px 12px;font-weight:900;font-size:14.5px;line-height:1.4;
+    box-shadow:0 3px 0 rgba(61,43,26,.7);overflow-wrap:break-word;
+  }
+  .speech .who{color:#1e3a5f}
+  .speech:before{content:"";position:absolute;left:26px;top:-11px;
+    border:6px solid transparent;border-bottom-color:#3d2b1a}
+  .speech:after{content:"";position:absolute;left:27.5px;top:-7px;
+    border:4.5px solid transparent;border-bottom-color:#fff}
+  /* big blue round primary button, right thumb, gold ring + arrows */
+  #holdBtn{
+    position:absolute;z-index:6;right:12px;bottom:12px;width:120px;height:120px;border-radius:50%;
+    border:5px solid #f5b921;color:#fff;
+    background:radial-gradient(circle at 50% 32%,#4a9edd,#2273b8 55%,#155a96);
+    box-shadow:0 0 0 3px rgba(255,243,214,.9),0 0 24px rgba(245,185,33,.75),0 7px 0 rgba(22,50,78,.85);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    padding:8px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;
+    transition:transform .14s,box-shadow .14s,filter .3s;
+    animation:holdglow 3.2s ease-in-out infinite alternate;
+  }
+  @keyframes holdglow{
+    from{box-shadow:0 0 0 3px rgba(255,243,214,.9),0 0 14px rgba(245,185,33,.55),0 7px 0 rgba(22,50,78,.85)}
+    to{box-shadow:0 0 0 3px rgba(255,243,214,.9),0 0 32px rgba(245,185,33,.95),0 7px 0 rgba(22,50,78,.85)}
+  }
+  #holdBtn .hold-icon{font-size:21px;line-height:1;font-weight:900;color:#ffd166;
+    text-shadow:1.5px 1.5px 0 rgba(13,58,96,.8)}
+  #holdBtn .hold-label{font-size:21px;font-weight:900;line-height:1.18;letter-spacing:.03em;
+    text-shadow:2px 2px 0 rgba(13,58,96,.8)}
+  #holdBtn small{font-size:11px;font-weight:700;line-height:1.3;opacity:.96}
+  #holdBtn .hold-arrow-b{font-size:19px;line-height:1;font-weight:900;color:#ffd166;
+    text-shadow:1.5px 1.5px 0 rgba(13,58,96,.8)}
+  #holdBtn.pressed{transform:translateY(5px) scale(.97);animation:none;
+    box-shadow:0 0 0 3px rgba(255,243,214,.9),0 0 32px rgba(245,185,33,.95),0 2px 0 rgba(22,50,78,.85)}
+  #holdBtn:disabled{filter:grayscale(.55);opacity:.65;animation:none}
+  #balanceBtn{
+    position:absolute;z-index:5;left:12px;bottom:12px;width:122px;height:44px;
+    border-radius:12px;border:2.5px solid #16324e;
+    background:linear-gradient(180deg,#3d8bc9,#2273b8);color:#fff;
+    font-size:16.5px;font-weight:900;line-height:1.15;padding:4px;
+    box-shadow:0 4px 0 rgba(22,50,78,.9);transition:transform .16s,filter .3s,opacity .3s;
+    touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  }
+  #balanceBtn small{display:block;font-size:10px;font-weight:700;opacity:.9}
+  #balanceBtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 rgba(22,50,78,.9)}
+  #balanceBtn:disabled{opacity:.82;cursor:default}
+
+  /* ---------- navy bottom bars ---------- */
+  /* 蓄力條同風力條共用同一尺寸規格：同一左/右邊距（右邊留俾
+     COMBO 欄）、同一高度、圓角同邊框，標籤一律喺條上面，
+     所以兩條條闊高完全一致，任何狀態都唔會跳大跳細 */
+  .power-row{
+    flex:0 0 auto;background:#24425f;padding:5px 96px 1px 14px;
+  }
+  .power-head{display:flex;justify-content:space-between;align-items:baseline;
+    gap:10px;margin-bottom:3px;min-height:16px}
+  .power-label{flex:0 0 auto;font-size:12.5px;font-weight:900;color:#fff;white-space:nowrap;line-height:1.25}
+  .power-label .sweet-note{color:#7be3a8;font-size:11px}
+  .power-bar,.wind-track{
+    position:relative;width:100%;height:var(--bar-h);border-radius:var(--bar-radius);
+    background:#16324e;border:2px solid rgba(255,255,255,.35);
+  }
+  .power-bar{overflow:hidden;transition:box-shadow .25s}
+  /* 入甜蜜區只亮綠光，唔再 scale 放大條條 */
+  .power-bar.in-sweet{box-shadow:0 0 0 2px rgba(74,222,128,.55),0 0 12px rgba(74,222,128,.65)}
+  .power-sweet{position:absolute;top:0;bottom:0;background:rgba(74,222,128,.45);
+    border-left:2.5px solid #4ade80;border-right:2.5px solid #4ade80}
+  .power-fill{position:absolute;top:0;bottom:0;left:0;width:0%;
+    background:linear-gradient(90deg,#ffd166,#ff8c42,var(--coral));border-radius:999px}
+  .power-fill.in-sweet{background:linear-gradient(90deg,#4ade80,var(--good))}
+  .power-fill.over{background:linear-gradient(90deg,#f87171,var(--bad))}
+  .hint{flex:1 1 auto;min-width:0;text-align:right;color:rgba(255,255,255,.75);font-size:11px;font-weight:700;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:480px){ .hint{display:none} }
+  .stages-bar{flex:0 0 auto;background:#24425f;padding:5px 10px 3px}
+  .stepchips{display:flex;gap:4px}
+  .stepchips span{
+    flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:11.5px;font-weight:900;color:#b9d2e8;letter-spacing:-.01em;line-height:1.25;white-space:nowrap;
+    background:#2e4a66;padding:9px 4px 9px 14px;
+    clip-path:polygon(0 0,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,0 100%,15px 50%);
+    transition:all .3s;
+  }
+  .stepchips span:first-child{clip-path:polygon(0 0,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,0 100%);padding-left:9px}
+  .stepchips span:last-child{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,15px 50%)}
+  .stepchips span.done{background:#33597d;color:#d7ecff}
+  .stepchips span.on{background:#3d7ab5;color:#fff}
+  .wind-meter{
+    flex:0 0 auto;position:relative;background:#24425f;
+    padding:4px 96px 12px 14px;
+  }
+  .wind-label{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:14px;font-weight:900;color:#fff;margin-bottom:5px}
+  .wind-label .dir{color:#fff;font-size:14.5px;font-variant-numeric:tabular-nums}
+  .wind-track{overflow:visible} /* 尺寸規格同 .power-bar 共用，見上面 */
+  .wind-fill{position:absolute;top:0;bottom:0;left:0;width:20%;border-radius:999px;
+    background:linear-gradient(90deg,#38bdf8,#2dd4bf 45%,#a3d635);
+    transition:width .5s}
+  .wind-knob{position:absolute;top:50%;left:50%;width:25px;height:25px;margin:-12.5px 0 0 -12.5px;
+    border-radius:50%;background:#fff;border:2.5px solid #33506e;color:#2273b8;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;
+    box-shadow:0 2px 5px rgba(0,0,0,.35);transition:left .5s;pointer-events:none}
+  .combo{position:absolute;z-index:1;right:10px;bottom:4px;width:78px;height:62px;text-align:center;
+    pointer-events:none;font-weight:900;line-height:1.02;transform-origin:center;
+    display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .combo:before{content:"";position:absolute;inset:0;z-index:-1;
+    background:radial-gradient(circle at 50% 72%,#ffd166 0 26%,#ff8c42 48%,#e04e2e 74%,#b91c1c);
+    clip-path:polygon(50% 0,62% 16%,78% 6%,80% 26%,96% 22%,90% 44%,100% 58%,88% 78%,92% 96%,70% 88%,50% 100%,30% 88%,8% 96%,12% 78%,0 58%,10% 44%,4% 22%,20% 26%,22% 6%,38% 16%);
+    filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
+  .combo .flame{font-size:14px;color:#fff7d6;text-shadow:1.5px 1.5px 0 #7c2d12;letter-spacing:.02em}
+  .combo .mult{font-size:23px;color:#fff;text-shadow:2px 2px 0 #7c2d12}
+  #toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);z-index:50;background:#3d2b1a;color:#fffdf4;
+    padding:12px 20px;border-radius:999px;font-weight:900;font-size:14.5px;
+    box-shadow:0 12px 30px rgba(0,0,0,.35);transition:transform .5s;max-width:92vw;text-align:center;
+    pointer-events:none;
+  }
+  #toast.show{transform:translate(-50%,0)}
+  @media (max-width:380px){
+    .stat{font-size:11.5px}.stat .v{font-size:13px}
+    .speech{font-size:13.5px}
+    #balanceBtn{width:104px;font-size:14.5px}
+    .stepchips span{font-size:11.5px}
+    .level-chip{font-size:12.5px;padding:5px 11px}
+    #holdBtn{width:106px;height:106px}
+    #holdBtn .hold-label{font-size:18.5px}
+  }
+  @media (max-height:720px){
+    .stage-wrap{min-height:290px}
+    #holdBtn{width:104px;height:104px}
+    #holdBtn .hold-label{font-size:18px}
+    .speech{bottom:58px}
+    .gauge{bottom:100px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="topband"><span>v7.23 · 2026-12-24</span></div>
+  <header class="topbar">
+    <div class="logo" aria-hidden="true">
+      <div class="l1">我家的貓<svg class="paw" viewBox="0 0 100 100"><g fill="#f59e0b" stroke="#3d2b1a" stroke-width="5"><ellipse cx="50" cy="66" rx="24" ry="19"/><ellipse cx="18" cy="42" rx="10" ry="14"/><ellipse cx="39" cy="28" rx="10" ry="15"/><ellipse cx="62" cy="28" rx="10" ry="15"/><ellipse cx="82" cy="42" rx="10" ry="14"/></g></svg></div>
+      <div class="l2">會後空翻</div>
+    </div>
+    <div class="top-right">
+      <div class="level-chip" id="levelChip">Lv.1 • 目標: 後空翻1圈</div>
+      <div class="icon-row">
+        <button class="iconbtn demo-btn" id="demoBtn" type="button" aria-label="睇示範：3周成功" title="示範模式">▶示範</button>
+        <button class="iconbtn" id="soundBtn" type="button" aria-label="音樂開關" title="音樂">♪</button>
+        <button class="iconbtn" id="helpBtn" type="button" aria-label="玩法說明" title="玩法">?</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hud" aria-label="成績">
+    <div class="stat"><span class="ic" style="color:#f5b921">★</span>分數：<span class="v" id="hudScore">0</span></div>
+    <div class="stat hot"><span class="ic">🔥</span>連勝：<span class="v" id="hudStreak">0</span></div>
+    <div class="stat"><span class="ic">🏆</span>最高分：<span class="v" id="hudBest">0</span></div>
+    <div class="stat"><span class="ic">🐾</span>成功：<span class="v" id="hudWins">0</span>次</div>
+  </div>
+
+  <div class="streak-note" id="streakNote">🔥連勝越高，轉速越快、越易衝高周；代價係陣風越多</div>
+
+  <section class="stage-wrap" id="stageWrap">
+    <div id="pixiHost" aria-label="後空翻貓遊戲畫面"></div>
+    <div class="grade" aria-hidden="true"></div>
+    <div class="demo-banner" id="demoBanner" hidden>示範模式<small>連勝3效應・順風・唔計分唔入連勝</small></div>
+    <div class="chip" id="windChip"><div><span class="flag"></span><span id="windPrefix">風向:</span></div><div><span class="arrow" id="windArrow">←</span> <span id="windText">有風</span> <span class="ms" id="windMs">4.0 m/s</span></div><div class="effect" id="windEffect">逆風：轉速-15%</div></div>
+    <div class="gust-warn" id="gustWarn" aria-hidden="true">« 風力偏向！ »</div>
+    <div class="gauge" id="gaugeBox" aria-hidden="true">
+      <svg viewBox="0 0 200 104">
+        <path d="M 18 96 A 82 82 0 0 1 42 38" fill="none" stroke="#38bdf8" stroke-width="13" stroke-linecap="round"/>
+        <path d="M 46 34 A 82 82 0 0 1 84 16" fill="none" stroke="#2dd4bf" stroke-width="13" stroke-linecap="round"/>
+        <path d="M 90 15 A 82 82 0 0 1 118 17" fill="none" stroke="#a3d635" stroke-width="13" stroke-linecap="round"/>
+        <path d="M 124 19 A 82 82 0 0 1 156 38" fill="none" stroke="#f5b921" stroke-width="13" stroke-linecap="round"/>
+        <path d="M 160 42 A 82 82 0 0 1 182 96" fill="none" stroke="#f04e2e" stroke-width="13" stroke-linecap="round"/>
+        <g id="needle" transform="rotate(-90 100 96)">
+          <line x1="100" y1="96" x2="100" y2="30" stroke="#3d2b1a" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="100" cy="96" r="8" fill="#e04e2e" stroke="#3d2b1a" stroke-width="2.5"/>
+        </g>
+      </svg>
+      <div class="deg" id="degText">空中旋轉：<b>0°</b> / 360°</div>
+    </div>
+
+    <div class="overlay" id="tutorialOverlay">
+      <div class="card" id="tutorialCard" role="dialog" aria-label="玩法說明">
+        <h1>我家的貓<span class="accent">會後空翻</span>！</h1>
+        <p class="sub">v7.23：全部動畫跟 agent-sprite-forge 流程重新 design——同一隻肥橙貓 master 定版，準備搖、蓄力踎、舔手、開心、瞓低、伸懶腰呵欠、企定、起跳翻轉、成功失敗，連婆婆柴犬四種反應，逐格切圖、去白底去白邊、腳底鎖同一條 baseline、大小一致，匯出做一張 atlas 加 timing 表；待機隨機播、蓄力播一次停尾幀、瞓低 ping-pong 呼吸、squash 同 cross-fade 全部保留，美術風格、角色、表情同分享卡沿用。v7.22：蓄力條同風力條統一大小——兩條條同一闊度、高度、圓角同左右對齊，標籤一律喺條上面；入甜蜜區只亮綠光唔再放大，填色照足實際蓄力值唔抖動，階段晶片同平衡掣切換狀態都唔再跳大跳細。v7.21：撳住跳掣蓄力時，準備動作 pat pat 搖10格只播一次，播完停喺最後一幀 keep 住，唔再重複循環；蓄力條、甜蜜區同過界效果照舊，尾幀只保留輕微 squash 呼吸感，唔換幀。放手起跳、待機隨機播準備／舔手、瞓低同伸懶腰全部不變。v7.20：待機唔再循環播——平時定住準備動作頭幀靜止，每隔隨機5–12秒播一次準備動作或者舔手動畫（二揀一隨機，播完返頭幀靜止），唔再唔郁20秒先舔手；唔郁1分鐘瞓低呼吸加 ZZZ 保留，瞓著撳大掣伸懶腰打呵欠保留，撳住蓄力照舊 pat pat 搖加速。v7.19：動畫播放升級，圖唔變——每格按實測邊界對齊 bottom-center pivot，腳底鎖死同一條地面線，唔再左右上下跳；改用逐格可變延遲唔再均速：準備 pat pat 搖每格約100ms（踎低嗰兩格停耐啲做彈跳節奏），舔手每格130ms、最後開心笑嗰格停800ms，瞓低 ping-pong 來回播每格260ms呼吸，伸懶腰每格140ms、打呵欠高峰停500ms；再加同步 squash-and-stretch（約1.04／0.96，ease-in-out 平滑插值，呼吸、踎低、落地都跟住），瞓低同伸懶腰轉格有55ms輕微 cross-fade，其他動作唔淡入淡出。v7.17：開局唔再企定，貓一開始就係蓄力準備動作慢慢 pat pat 搖，撳住蓄力就加速搖加壓低。唔郁佢20秒坐低舔手，1分鐘瞓低呼吸加 ZZZ 飄浮；舔手或者瞓著嗰陣撳大掣，貓會懶洋洋伸懶腰打呵欠播完先返準備動作，撳住唔放就伸完自動蓄力。未入待機照舊即刻蓄力，冇延遲。v7.14：待機貓換返同蓄力、翻轉、成功格同一隻肥橙貓畫風（粗深啡描邊、奶油肚、四腳企地微踎、尾豎起、認真樣），唔再同場景同婆婆柴犬唔夾。v7.13：貓動作流程改好——開局企喺度待機（呼吸、間歇搖尾），撳住「按住蓄力」先踎低 pat pat 搖，越蓄越壓縮，入甜蜜區會彈一彈，衝過界就震；放手先起跳翻轉。v7.12：失敗分享圖拎走頂部「我家的貓會後空翻」logo，「對不起，其實我家的貓不會後空翻」搬上頂做主標，歡迎句同「轉咗幾多度」留喺下面；失敗貓用返遊戲同一隻橙貓嘅趴低格，放大兼唔疊殘影，唔再變樣。其他照舊精簡——失敗唔顯示周數；成功主標加「空中翻騰X周」加度數；偏差、分數、連勝同下一等級唔顯示。結算主打跳水講法「空中翻騰X周」（360°＝1周）。成功2周係高手級，3周覺醒做超級撒亞貓！<b>連勝有咩用？</b>每連勝轉速+24°/s（640起、封頂830），越易衝高周數；代價係陣風次數越多，連勝3次起仲要雙圈先滿分。</p>
+        <ol class="steps">
+          <li><span class="n">1</span><span><b>按住大圓掣蓄力，放開起跳。</b>睇準綠色甜蜜區先放手。衝過甜蜜區冇著數：起跳高度封頂喺甜蜜區頂，仲會頭暈令空中轉速打折，蓄到99只會更難入窗！</span></li>
+          <li><span class="n">2</span><span><b>空中按住大圓掣旋轉，放開停轉。</b>慣性好強，要提早放手。<b>風向真係有影響：</b>→順風幫你轉快啲（右上卡會寫明+幾多%），←逆風明顯拖慢；陣風嚟嗰陣落葉同隻貓都會俾風推。「平衡微調」每跳得一次，輕輕煞一煞旋轉。</span></li>
+          <li><span class="n">3</span><span><b>淨睇落地角度。</b>偏差 6° 內完美，<b>18° 內先算成功</b>，19° 起就係踉蹌唔算成功，畫面會斜住企唔穩，唔會扮成功。轉多轉少都唔得！</span></li>
+        </ol>
+        <p class="sub" style="margin:0 0 12px">分享卡四級：失敗「對不起，其實我家的貓不會後空翻」→ 成功1周 → 成功2周「高手級」→ 成功3周「超級撒亞貓覺醒」。成功落地上限約3.05周（1098°），3周要連勝推高轉速再加順風先做到，唔信可以睇示範。</p>
+        <button class="bigbtn" id="startBtn" type="button">開始挑戰</button>
+        <button class="demo-start" id="demoStartBtn" type="button">▶ 睇示範：3周成功（唔計分）</button>
+        <p class="hint" style="text-align:center;margin-top:9px">㩒住大圓掣或者畫面都得；電腦版按住空白鍵，平衡微調㩒 B 鍵</p>
+      </div>
+    </div>
+
+    <div class="overlay" id="resultOverlay" hidden>
+      <div class="card result-card" id="resultCard" role="dialog" aria-label="今跳結算">
+        <div class="result-top">
+          <img id="sharePreview" alt="今次後空翻嘅分享圖預覽">
+          <div class="result-main">
+            <div class="rating" id="resultRating">我家的貓可以後空翻，要不要來看看</div>
+            <div class="zhou-line" id="resultZhouLine">空中翻騰 <span class="zhou" id="resultZhou">1周</span></div>
+            <div class="fail-line" id="resultFailLine" hidden>但是還是歡迎你來我家參觀喔</div>
+            <div class="deg-line" id="resultDegLine">轉咗 0°</div>
+          </div>
+        </div>
+        <div class="share-row">
+          <button class="primary" id="shareBtn" type="button">分享圖卡</button>
+          <button id="downloadBtn" type="button">下載圖片</button>
+          <button id="copyBtn" type="button">複製文字</button>
+          <a id="waLink" href="#" target="_blank" rel="noopener">WhatsApp</a>
+          <a id="threadsLink" href="#" target="_blank" rel="noopener">Threads</a>
+          <a id="xLink" href="#" target="_blank" rel="noopener">X</a>
+          <a id="fbLink" href="#" target="_blank" rel="noopener">Facebook</a>
+          <button class="again" id="againBtn" type="button">再跳一次</button>
+        </div>
+      </div>
+    </div>
+    <div class="speech" id="catSpeech">
+      <span id="catSpeechText"><span class="who">貓：</span>「今日一定要翻個靚後空翻喵！」</span>
+    </div>
+    <button id="balanceBtn" type="button" disabled>平衡微調<small>每跳一次</small></button>
+    <button id="holdBtn" type="button" aria-label="按住蓄力或翻轉">
+      <span class="hold-icon" id="holdIcon">↷</span>
+      <span class="hold-label" id="holdLabel">按住蓄力</span>
+      <small id="holdSub">喺甜蜜區放開起跳</small>
+      <span class="hold-arrow-b" aria-hidden="true">↶</span>
+    </button>
+  </section>
+
+  <div class="power-row">
+    <div class="power-head">
+      <div class="power-label">蓄力 <span class="sweet-note">綠色 = 甜蜜區</span></div>
+      <p class="hint" id="hintText">㩒住大圓掣或者畫面都得；電腦版按住空白鍵</p>
+    </div>
+    <div class="power-bar" id="powerBar">
+      <div class="power-sweet" id="powerSweet"></div>
+      <div class="power-fill" id="powerFill"></div>
+    </div>
+  </div>
+  <div class="stages-bar">
+    <div class="stepchips" aria-hidden="true">
+      <span id="chip1" class="on">① 蓄力起跳</span>
+      <span id="chip2">② 空中旋轉</span>
+      <span id="chip3">③ 角度落地</span>
+    </div>
+  </div>
+  <div class="wind-meter" aria-hidden="true">
+    <div class="wind-label"><span id="windLabel">風力影響 (有風)</span><span class="dir" id="windDir">← 4.0 m/s</span></div>
+    <div class="wind-track">
+      <div class="wind-fill" id="windFill"></div>
+      <div class="wind-knob" id="windKnob">←</div>
+    </div>
+    <div class="combo" id="comboBox">
+      <div class="flame">COMBO</div><div class="mult" id="comboMult">x1!</div>
+    </div>
+  </div>
+</main>
+
+<div id="toast" role="status"></div>
+
+<!-- Scene engine: self-contained Canvas2D renderer in assets/ (same PIXI
+     API subset the game code uses). No CDN and no WebGL, so the cat renders
+     even when external requests fail or hardware acceleration is off —
+     both previously left a cat-less stage. -->
+<script src="assets/canvas-engine.js"></script>
+<script src="assets/gsap.min.js"></script>
+<script>
+(function(){
+"use strict";
+var BUILD = "v7.23 · 2026-12-24";
+var stageWrap = document.getElementById("stageWrap");
+var pixiHost = document.getElementById("pixiHost");
+var REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+var HAS_GSAP = !!window.gsap;
+/* v6.2: whole process at half speed. One global time scale drives the
+   physics/visual dt and every GSAP tween, so trajectories, jump height
+   and landing-angle difficulty are unchanged — everything simply takes
+   twice as long in real time, giving time to read every line. */
+var TIME_SCALE = 0.5;
+if(HAS_GSAP) gsap.globalTimeline.timeScale(TIME_SCALE);
+var HAS_PIXI = !!window.PIXI;
+
+var W = 800, H = 500, DPR = 1;
+/* Two separate lines, on purpose:
+   - bgAnchorY() positions the courtyard background (and, through
+     bgPoint(), the spectators on the engawa). It must not move, or
+     the whole scene slides with the cat and the cat never gets any
+     lower relative to the stepping stones — that was why earlier
+     "move the cat down" passes still read as floating.
+   - groundY() is the cat's own physics ground line, dropped below
+     the background anchor so the paws sit in the foreground dirt,
+     level with / just in front of the bottom edge of the flat
+     stepping stones. The H-134 cap keeps the feet (groundY()+12)
+     just above the speech bubble (bottom:58px, ~62px tall), so the
+     paw contact and the top of the ground shadow stay visible
+     instead of sliding behind it. Shadow, charge ring, paw grass
+     and landing FX all derive from groundY(), so they move with
+     the cat; background and spectators derive from bgAnchorY(). */
+var bgAnchorY = function(){ return Math.min(H * 0.75, H - 144); };
+var groundY = function(){
+  return Math.min(bgAnchorY() + clamp(H * 0.03, 11, 17), H - 134);
+};
+/* sprite frame is 2.55x this; cat body ~71% of frame => body ~21% of stage width */
+var catSize = function(){ return Math.max(34, W * 0.115); };
+function rand(a,b){ return a + Math.random()*(b-a); }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function lerp(a,b,t){ return a + (b-a)*t; }
+function seedRand(seed){
+  var s = seed >>> 0;
+  return function(){ s = (s*1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+/* GSAP wrappers: character/UI easing only, never physics timing */
+function gTo(target, vars){ if(HAS_GSAP) return gsap.to(target, vars); return null; }
+function gFromTo(target, from, vars){ if(HAS_GSAP) return gsap.fromTo(target, from, vars); return null; }
+function uiFromTo(target, from, vars){ if(HAS_GSAP && !REDUCED) return gsap.fromTo(target, from, vars); return null; }
+function gKill(target){ if(HAS_GSAP) gsap.killTweensOf(target); }
+
+/* ---------------- state (v1.1 difficulty params preserved) ---------------- */
+var S = {
+  phase: "tutorial",
+  score: 0, best: 0, streak: 0, wins: 0, level: 1,
+  power: 0, sweetLo: 62, sweetHi: 82,
+  wind: 1,
+  x: 400, y: 420, vx: 0, vy: 0,
+  rot: 0, angVel: 0, rotating: false, pressed: false,
+  landT: 0, result: null, time: 0,
+  shake: 0, sound: true,
+  chargeRate: 118, rotSpeed: 640, targetFlips: 1,
+  airT: 0, gusts: [], gustFlashT: 0,
+  jumpPower: 0, inSweet: false, wasInSweet: false, balanceUsed: false,
+  spinFactor: 1, landSigned: 0,
+  demo: false, demoSaved: null, demoReleased: false, demoWait: 0,
+  cloudDrift: 0, par: 0, trailMark: 0, comicMark: 0, traj: []
+};
+/* GSAP-driven pose impulses, layered over procedural pose.
+   chargeBlend presses the ready wiggle down when the hold starts,
+   so the cat visibly sinks as it charges instead of snapping;
+   sweetPop is the little perk-up bounce on entering the sweet zone. */
+var pose = { stretch:0, landSquash:0, landY:0, landRot:0, sprawl:0, proud:0,
+             chargeBlend:0, sweetPop:0 };
+var camY = 0;   /* vertical camera follow so the big sprite cat stays in frame at apex */
+/* Idle-cat life, timed in REAL milliseconds (performance.now),
+   never by the 0.5x game clock: at rest the cat holds the FIRST
+   frame of the ready/charge animation perfectly still (no loop).
+   Every random 5-12s it plays ONE flourish — the ready animation
+   or the paw-licking animation, picked at random — then returns
+   to that static first frame. There is no fixed 20s lick any
+   more; 60s untouched still falls asleep breathing with floating
+   ZZZ. Pressing while asleep plays the lazy stretch-and-yawn
+   once (phase "waking") and morphs back into the charge crouch;
+   holding through it flows straight into charging, a quick tap
+   ends back at the static first frame. Pressing while awake
+   (static or mid-flourish) charges immediately, no stretch.
+   Charging plays the ready/pat-pat animation exactly ONCE from
+   its first frame, then holds the LAST frame for as long as the
+   button stays held — no looping, no frame changes; only the
+   subtle squash/press (and overcharge shake) keeps moving.
+   v7.23 re-designs every animation with the agent-sprite-forge
+   pipeline: one approved master cat (fat orange tabby, cream
+   belly/muzzle, dark-brown outline) -> per-action pose sheets ->
+   flood-fill white keying with defringe -> connected-component
+   slicing (body + detached motion lines/sparkles) -> registration
+   of every pose to a bottom-centre pivot on one shared feet
+   baseline (y=444 of the 500x460 frame, bbox centre x=250) at one
+   uniform scale -> a single 20-pose atlas
+   (assets/cat-forge-atlas.webp, 5x4) plus the timing table below.
+   Art style, character design, expressions and share cards are
+   unchanged; only the animation design is new. Each action keeps
+   its 10-step variable timing, retimed onto the new poses:
+   1. Alignment is baked into the atlas, so CAT_ANIM_PIVOT offsets
+      are ~0 and the paws stay locked to the exact same ground
+      Y-baseline — no left/right/up/down jitter between frames.
+   2. Variable per-frame delays instead of uniform FPS
+      (CAT_ANIM delays, real ms): ready crouch hops ~100ms/frame
+      with the two crouch frames held longer for bounce; paw
+      licking 130ms/frame with the final happy smiling frame
+      held 800ms; sleeping ping-pongs 1..10..2 at 260ms/frame
+      for continuous breathing (curled/loaf breathing, belly-up
+      roll at the peak); lazy stretch 140ms transitions with the
+      peak yawn frame held 500ms.
+   3. Procedural juice: per-frame squashY keys (~0.96..1.04,
+      scaleX compensates) interpolated with ease-in-out across
+      each frame's own delay, synced to breathing / crouching /
+      stretching; landing hops use the same subtle range. A
+      55ms opacity cross-fade blends frame changes ONLY in the
+      slow sleep and stretch animations. */
+var IDLE_SLEEP_SEC = 60;
+var IDLE_ANIM_MIN_MS = 5000, IDLE_ANIM_MAX_MS = 12000;  /* random flourish gap */
+var CAT_ANIM = {
+  /* crouch frames (1 and 10) held 150ms, hops 80-90ms: avg ~98ms.
+     mode "once": animStateAt clamps past the end, so charging (and
+     the idle flourish) can never wrap back to frame 1 — the last
+     frame is held until release. */
+  charge:  { mode:"once",     fadeMs:0,
+             frames:[0,1,2,1,0,2,1,0,2,1],
+             delays:[150,90,80,90,80,90,80,90,80,150],
+             squashY:[0.960,1.005,1.025,0.995,1.025,0.995,1.025,0.995,1.005,0.960] },
+  /* 130ms licking motion, final happy frame (9) held 800ms */
+  lick:    { mode:"loop",     fadeMs:0,
+             frames:[3,4,3,4,3,4,3,4,5,6],
+             delays:[130,130,130,130,130,130,130,130,800,130],
+             squashY:[1.000,0.995,1.005,0.995,1.005,0.995,1.005,1.015,1.020,1.000] },
+  /* ping-pong 1-2-...-10-9-...-2 at 260ms: breathing in and out */
+  sleep:   { mode:"pingpong", fadeMs:55,
+             frames:[8,8,7,7,8,8,7,7,9,9],
+             delays:[260,260,260,260,260,260,260,260,260,260],
+             squashY:[0.985,0.990,0.998,1.008,1.018,1.026,1.030,1.032,1.034,1.035] },
+  /* 140ms transitions, peak stretch/yawn frame (6) held 500ms */
+  stretch: { mode:"once",     fadeMs:55,
+             frames:[8,8,7,7,10,10,11,11,1,1],
+             delays:[140,140,140,140,140,500,200,140,140,160],
+             squashY:[1.000,0.985,0.980,1.010,1.025,1.035,1.020,0.990,0.970,0.960] }
+};
+/* Pivot offsets [dx, dy] per timing step, in atlas frame px.
+   The forge registration already puts every pose's bbox
+   bottom-centre on the shared pivot (x=250, feet y=444), so the
+   measured offsets are all within half a pixel of zero; they are
+   kept in the table so the playback math (and its self-test)
+   stays explicit about the bottom-centre pivot. */
+var CAT_ANIM_PIVOT = {
+  charge:  [[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],
+  lick:    [[-0.5,0],[0,0],[-0.5,0],[0,0],[-0.5,0],[0,0],[-0.5,0],[0,0],[-0.5,0],[0,0]],
+  sleep:   [[0.5,0],[0.5,0],[0,0],[0,0],[0.5,0],[0.5,0],[0,0],[0,0],[0.5,0],[0.5,0]],
+  stretch: [[0.5,0],[0.5,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]
+};
+function animSequence(def){
+  if(def._seq) return def._seq;
+  var seq = [], i;
+  for(i=0;i<def.delays.length;i++) seq.push(i);
+  if(def.mode === "pingpong")
+    for(i=def.delays.length-2;i>=1;i--) seq.push(i);
+  def._seq = seq;
+  def._total = seq.reduce(function(a,idx){ return a + def.delays[idx]; }, 0);
+  return seq;
+}
+function easeInOutCubic(t){
+  t = clamp(t, 0, 1);
+  return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+}
+/* Resolve a real-ms clock into the current frame of an animation:
+   index/nextIndex into the sheet, frac through this frame's own
+   delay, and elapsedMs inside the frame (drives the cross-fade). */
+function animStateAt(group, ms){
+  var def = CAT_ANIM[group], seq = animSequence(def), total = def._total;
+  var t = def.mode === "once" ? clamp(ms, 0, total - 0.001)
+                              : ((ms % total) + total) % total;
+  var acc = 0;
+  for(var i=0;i<seq.length;i++){
+    var idx = seq[i], d = def.delays[idx];
+    if(t < acc + d || i === seq.length - 1){
+      var elapsed = clamp(t - acc, 0, d);
+      return { group:group, index:idx,
+               nextIndex:seq[(i + 1) % seq.length],
+               frac:elapsed / d, elapsedMs:elapsed, delayMs:d,
+               cycleMs:total, pos:i + elapsed / d };
+    }
+    acc += d;
+  }
+}
+/* Squash for the current instant: ease-in-out interpolation between
+   this frame's squashY key and the next frame's, across this
+   frame's delay — so the deformation is synced to the frame
+   timing, never steps. scaleX compensates to preserve volume. */
+function animSquash(state){
+  var keys = CAT_ANIM[state.group].squashY;
+  var y = lerp(keys[state.index], keys[state.nextIndex],
+               easeInOutCubic(state.frac));
+  if(REDUCED) y = 1 + (y - 1) * 0.35;
+  return { x:1 + (1 - y) * 0.85, y:y };
+}
+var WAKE_MS = CAT_ANIM.stretch.delays.reduce(function(a,b){ return a+b; }, 0); /* 1840 */
+var CHARGE_ANIM_MS = CAT_ANIM.charge.delays.reduce(function(a,b){ return a+b; }, 0); /* 980 */
+/* One full pass of an idle flourish: ready 980ms, lick 1970ms
+   (130ms frames + the 800ms happy hold). Played once, never looped. */
+function idleAnimDurationMs(group){
+  animSequence(CAT_ANIM[group]);
+  return CAT_ANIM[group]._total;
+}
+var idleCat = { mode:"ready", since:performance.now(), elapsed:0,
+                wakeStart:0, wakeUntil:0, wakeHeld:false,
+                nextZzz:0, zzzStep:0, chargeAnimMs:0,
+                playGroup:null, playStart:0, playUntil:0, nextPlayAt:0 };
+function scheduleIdleAnim(now){
+  idleCat.nextPlayAt = now + rand(IDLE_ANIM_MIN_MS, IDLE_ANIM_MAX_MS);
+}
+function startIdleAnim(group, now){
+  idleCat.playGroup = group;
+  idleCat.playStart = now;
+  idleCat.playUntil = now + idleAnimDurationMs(group) * (REDUCED ? 2 : 1);
+}
+function resetIdleCat(){
+  idleCat.mode = "ready"; idleCat.since = performance.now();
+  idleCat.elapsed = 0; idleCat.wakeStart = 0; idleCat.wakeUntil = 0;
+  idleCat.wakeHeld = false; idleCat.nextZzz = 0; idleCat.zzzStep = 0;
+  idleCat.playGroup = null; idleCat.playStart = 0; idleCat.playUntil = 0;
+  scheduleIdleAnim(idleCat.since);
+}
+/* Any non-hold operation (sound/help/demo/…) restarts the idle
+   clock, cancels any flourish and brings a sleeping cat back to
+   the static ready frame. The hold button itself is excluded:
+   pressing it while asleep must wake the cat through the
+   stretch, not silently reset it. */
+function noteUserActivity(){
+  if(S.phase !== "idle" || S.demo) return;
+  var wasAway = idleCat.mode === "sleep";
+  resetIdleCat();
+  if(wasAway) setPhaseUI("idle");
+}
+function updateIdleCat(){
+  var now = performance.now();
+  if(S.phase === "waking"){
+    if(now >= idleCat.wakeUntil){
+      var held = idleCat.wakeHeld && S.pressed;
+      resetIdleCat();
+      idleCat.chargeAnimMs = 0;   /* stretch ends on the charge crouch */
+      if(held){
+        setPhaseUI("charging"); holdBtn.classList.add("pressed");
+        beginChargePose();
+      } else {
+        S.pressed = false; holdBtn.classList.remove("pressed");
+        setPhaseUI("idle");
+      }
+    }
+    return;
+  }
+  if(S.phase !== "idle" || S.demo) return;
+  idleCat.elapsed = Math.max(0, (now - idleCat.since) / 1000);
+  if(idleCat.elapsed >= IDLE_SLEEP_SEC){
+    if(idleCat.mode !== "sleep"){
+      idleCat.mode = "sleep";
+      idleCat.playGroup = null;   /* sleep cancels any flourish */
+      idleCat.nextZzz = now; idleCat.zzzStep = 0;
+      setHold("Z", "叫醒我", "撳一下，伸完懶腰先蓄力");
+      setSpeech("Zzz…瞓陣先喵");
+      document.getElementById("hintText").textContent =
+        "唔郁1分鐘：貓瞓著咗，撳大掣會伸懶腰打呵欠再準備";
+    }
+  } else if(idleCat.playGroup){
+    /* flourish finished: back to the static first frame and
+       schedule the next one a random 5-12s later */
+    if(now >= idleCat.playUntil){
+      idleCat.playGroup = null;
+      scheduleIdleAnim(now);
+    }
+  } else if(!idleCat.nextPlayAt){
+    scheduleIdleAnim(now);
+  } else if(now >= idleCat.nextPlayAt){
+    /* random pick: ready animation or paw-licking, played once */
+    startIdleAnim(Math.random() < 0.5 ? "charge" : "lick", now);
+  }
+  if(idleCat.mode === "sleep" && now >= idleCat.nextZzz){
+    /* ZZZ drifts up from the sleeping head (left end of the pose),
+       growing z -> Z -> Zzz, on top of the Zzz baked into the frames */
+    idleCat.nextZzz = now + 1300;
+    var step = idleCat.zzzStep % 3;
+    var z = ["z", "Z", "Zzz"][step]; idleCat.zzzStep++;
+    spawnComic(z, S.x - catSize()*(0.52 - step*0.10),
+      groundY() - catSize()*(0.92 + step*0.14),
+      0x0284c7, -0.10, 0.60 + step*0.20);
+  }
+}
+var displayScore = { val: 0 };
+
+function setupRound(){
+  S.power = 0; S.rot = 0; S.angVel = 0; S.rotating = false; S.pressed = false;
+  S.vx = 0; S.vy = 0; S.result = null; S.landT = 0; S.wasInSweet = false;
+  S.x = W * 0.36; S.y = groundY(); S.trailMark = 0; S.comicMark = 0; S.traj = [];
+  resetIdleCat();   /* entering ready/idle restarts the real-time idle clock */
+  idleCat.chargeAnimMs = 0;   /* static ready pose = charge first frame */
+  spectatorReact("idle");
+  gKill(pose);
+  pose.stretch = 0; pose.landSquash = 0; pose.landY = 0; pose.landRot = 0; pose.sprawl = 0; pose.proud = 0;
+  pose.chargeBlend = 0; pose.sweetPop = 0;
+  clearGhosts();
+  var k = S.streak;
+  S.level = 1 + Math.min(k, 9);
+  S.targetFlips = k >= 3 ? 2 : 1;
+  S.chargeRate = Math.min(118 + k*7, 168);
+  /* streak = spin speed: +24deg/s per streak, 640 -> 830 cap.
+     With the stronger wind below, the absolute max rotation is
+     ~1407deg (streak 8+, sweet-spot top, sustained +3.8 tailwind),
+     so a 4-zhou success (1422+) stays impossible and the successful
+     ceiling stays 1098deg = 3.05 zhou. */
+  S.rotSpeed = Math.min(640 + k*24, 830);
+  S.spinFactor = 1;
+  var width = Math.max(4.5, 10.5 - k*0.9);
+  var center = rand(64, 80);
+  S.sweetLo = clamp(center - width/2, 40, 94-width);
+  S.sweetHi = S.sweetLo + width;
+  var mag = Math.min(rand(0.8, 1.6) + k*0.28, 3.6);
+  S.wind = (Math.random() < 0.5 ? -1 : 1) * mag;
+  S.airT = 0; S.gusts = []; S.gustFlashT = 0; S.balanceUsed = false;
+  document.getElementById("demoBanner").hidden = !S.demo;
+  updatePowerBar(); updateWindChip(); updateGauge(); setPhaseUI("idle");
+}
+function setSpeech(main){
+  var el = document.getElementById("catSpeech");
+  var text = document.getElementById("catSpeechText");
+  if(!el || !text) return;
+  text.innerHTML = "<span class=\"who\">貓：</span>「" + main + "」";
+  uiFromTo(el, {scale:0.92, rotation:-1.5}, {scale:1, rotation:0, duration:0.4, ease:"back.out(3)", overwrite:true});
+}
+function updateWindChip(gust){
+  var a = Math.abs(S.wind);
+  var chip = document.getElementById("windChip");
+  chip.classList.toggle("gust", !!gust);
+  document.getElementById("windPrefix").textContent = gust ? "陣風！" : "風向:";
+  document.getElementById("windArrow").textContent = S.wind >= 0 ? "→" : "←";
+  var label = a < 1.1 ? "微風" : (a < 2.0 ? "有風" : (a < 2.9 ? "強風" : "狂風"));
+  document.getElementById("windText").textContent = label;
+  document.getElementById("levelChip").textContent = S.demo
+    ? "示範 • 目標: 後空翻3周"
+    : "Lv." + S.level + " • 目標: 後空翻" + S.targetFlips + "圈";
+  /* wind effect in plain numbers: tailwind (→) speeds the spin up,
+     headwind (←) drags it down harder */
+  var pct = Math.round(Math.abs(S.wind) * (S.wind >= 0 ? 11 : 15));
+  document.getElementById("windEffect").textContent = S.wind >= 0
+    ? "→順風幫轉：轉速+" + pct + "%"
+    : "←逆風拖慢：轉速-" + pct + "%";
+  var gustN = 1 + (S.streak >= 2 ? 1 : 0) + (S.streak >= 5 ? 1 : 0);
+  document.getElementById("streakNote").innerHTML = S.demo
+    ? "▶ <b>示範</b>：連勝3（712°/s）＋順風・唔計分唔入連勝"
+    : "🔥連勝越高轉速越快（<b>" + S.rotSpeed + "°/s</b>）越易衝高周・陣風" + gustN + "次";
+  var ms = (Math.abs(S.wind) * 3.1).toFixed(1);
+  document.getElementById("windMs").textContent = ms + " m/s";
+  document.getElementById("windDir").textContent = (S.wind >= 0 ? "→ " : "← ") + ms + " m/s";
+  document.getElementById("windFill").style.width = clamp(Math.abs(S.wind)/3.8*100, 4, 100) + "%";
+  var knob = document.getElementById("windKnob");
+  knob.style.left = (50 + clamp(S.wind/3.8,-1,1)*46) + "%";
+  knob.textContent = S.wind >= 0 ? "→" : "←";
+  document.getElementById("windLabel").textContent = "風力影響 (" + label + ")";
+  var warn = document.getElementById("gustWarn");
+  warn.textContent = S.wind < 0 ? "« 風力偏向！ »" : "« 風力偏向！ »";
+  warn.classList.toggle("show", !!gust);
+}
+function updatePowerBar(){
+  var fill = document.getElementById("powerFill");
+  /* 填色闊度照足實際蓄力值，唔加隨機抖動；條本身尺寸固定，
+     入甜蜜區只亮綠光（.in-sweet），唔再 scale 放大 */
+  fill.style.width = clamp(S.power, 0, 100) + "%";
+  var inSweet = S.power >= S.sweetLo && S.power <= S.sweetHi;
+  fill.className = "power-fill" + (inSweet ? " in-sweet" : (S.power > 93 ? " over" : ""));
+  document.getElementById("powerBar").classList.toggle(
+    "in-sweet", inSweet && S.phase === "charging");
+  if(S.phase === "charging" && inSweet && !S.wasInSweet){
+    spawnChargeSparkles(true);
+    /* the cat itself reacts to the sweet zone: a perk-up bounce
+       layered over the crouch compression (feet stay planted) */
+    if(HAS_GSAP && !REDUCED)
+      gsap.fromTo(pose, {sweetPop:1},
+        {sweetPop:0, duration:0.55, ease:"elastic.out(1.2,0.38)", overwrite:false});
+  }
+  S.wasInSweet = inSweet;
+  var sw = document.getElementById("powerSweet");
+  sw.style.left = S.sweetLo + "%"; sw.style.width = (S.sweetHi - S.sweetLo) + "%";
+}
+function updateGauge(){
+  /* needle scale grows with the spin so it never pins at the end:
+     360 -> 720 -> 1080 -> 1440 as the cat passes each zhou */
+  var target = S.targetFlips * 360;
+  var scale = target;
+  while(S.rot > scale && scale < 1440) scale += 360;
+  var frac = clamp(S.rot / scale, 0, 1);
+  document.getElementById("needle").setAttribute("transform",
+    "rotate(" + (-90 + frac*180) + " 100 96)");
+  document.getElementById("degText").innerHTML =
+    "空中旋轉：<b>" + Math.max(0, Math.round(S.rot)) + "°</b> / " + scale + "°";
+}
+function updateHUD(){
+  displayScore.val = S.score;
+  document.getElementById("hudScore").textContent = S.score.toLocaleString("en-US");
+  document.getElementById("hudStreak").textContent = S.streak;
+  document.getElementById("hudBest").textContent = S.best.toLocaleString("en-US");
+  document.getElementById("hudWins").textContent = S.wins;
+  document.getElementById("comboMult").textContent = "x" + Math.max(1, S.streak) + "!";
+  if(S.streak >= 2)
+    uiFromTo("#comboBox", {scale:1.35, rotation:-4}, {scale:1, rotation:0, duration:0.55, ease:"elastic.out(1,0.45)", overwrite:true});
+}
+var holdBtn = document.getElementById("holdBtn");
+var balanceBtn = document.getElementById("balanceBtn");
+function setHold(icon, label, sub){
+  document.getElementById("holdIcon").textContent = icon;
+  document.getElementById("holdLabel").textContent = label;
+  document.getElementById("holdSub").textContent = sub;
+}
+function updateBalanceBtn(){
+  var usable = (S.phase === "air" && !S.balanceUsed && !S.demo);
+  balanceBtn.disabled = !usable;
+  balanceBtn.innerHTML = S.balanceUsed
+    ? "平衡微調<small>已用咗</small>"
+    : "平衡微調<small>每跳一次</small>";
+}
+function useBalance(){
+  if(S.phase !== "air" || S.balanceUsed || S.demo) return;
+  S.balanceUsed = true;
+  S.angVel *= 0.86;   /* one gentle brake per jump: helps a touch, never saves a bad flip */
+  updateBalanceBtn();
+  spawnComic("平衡微調！", S.x, S.y - catSize()*2.0, 0x0284c7, -0.06, 0.9);
+  setSpeech("平衡微調喵！");
+  beep(520, 760, 0.14, "triangle", 0.10);
+  /* 平衡掣用完只轉字同停用，唔再 scale 跳大跳細 */
+}
+function setPhaseUI(phase){
+  S.phase = phase;
+  var c1=document.getElementById("chip1"), c2=document.getElementById("chip2"), c3=document.getElementById("chip3");
+  var stage = (phase==="air") ? 2 : (phase==="landing"||phase==="result") ? 3 : 1;
+  [[c1,1,"① 蓄力起跳"],[c2,2,"② 空中旋轉"],[c3,3,"③ 角度落地"]].forEach(function(d){
+    d[0].className = d[1]===stage ? "on" : (d[1]<stage ? "done" : "");
+    d[0].textContent = d[2] + (d[1]<stage ? " ✓" : (d[1]===stage && phase!=="tutorial" ? " [進行中]" : ""));
+  });
+  /* 階段晶片切換只轉色，唔再 scale：三格永遠同大細 */
+  if(phase !== "charging")
+    document.getElementById("powerBar").classList.remove("in-sweet");
+  var label = {
+    idle:     ["↻","按住蓄力","喺甜蜜區放開起跳"],
+    waking:   ["伸","伸懶腰…","撳住唔放，伸完自動蓄力"],
+    charging: ["↑","放開起跳！","綠區一閃即過，衝過頭會失控"],
+    air:      ["↻","按住翻轉","控制空中旋轉"],
+    landing:  ["…","落地中","睇下企唔企得穩"],
+    result:   ["★","睇成績","分享完㩒「再跳一次」"],
+    tutorial: ["↻","按住蓄力","喺甜蜜區放開起跳"]
+  }[phase];
+  if(S.demo && phase === "charging") setSpeech("示範開始喵！蓄力去到甜蜜區頂…");
+  else if(S.demo && phase === "air") setSpeech("順風幫轉喵！睇住我幾時放手…");
+  else if(phase === "idle")
+    setSpeech(Math.abs(S.wind) > 1.8 ? "風好大呀喵！快按住翻轉！" : "今日一定要翻個靚後空翻喵！");
+  else if(phase === "waking") setSpeech("哈欠～伸個懶腰先喵！");
+  else if(phase === "charging") setSpeech("儲緊力喵…唔好催！");
+  else if(phase === "air") setSpeech(Math.abs(S.wind) > 1.8 ? "風好大呀喵！快按住翻轉！" : "轉轉轉喵！！");
+  else if(phase === "landing" && S.result){
+    var k2 = S.result.kind;
+    setSpeech(k2==="perfect" ? "完美落地喵！型唔型？" :
+              k2==="good" ? "企穩咗喵！" :
+              k2==="stagger" ? "頭暈暈喵…" : "趴低咗喵…唔算數！");
+  }
+  if(S.demo && (phase === "charging" || phase === "air"))
+    label = ["▶", "示範中…", "自動操作，唔使㩒"];
+  setHold(label[0], label[1], label[2]);
+  holdBtn.disabled = (phase==="landing" || phase==="result" || phase==="tutorial");
+  document.getElementById("gaugeBox").style.opacity =
+    (phase==="air" || phase==="landing" || phase==="result") ? "1" :
+    (phase==="charging" ? "0.8" : "0.55");
+  updateBalanceBtn();
+  document.getElementById("hintText").textContent =
+    S.demo ? "示範：連勝3＋順風，3周成功入1062–1098°" :
+    phase==="air" ? "放手後仲會轉多約 150°，要提早放手" :
+    (phase==="waking" ? "伸完懶腰返準備動作；撳住唔放會自動蓄力，輕撳就等再撳" :
+    (phase==="idle" ? "睇準風向，蓄力起跳" :
+    "㩒住大圓掣或者畫面都得；電腦版按住空白鍵"));
+}
+
+/* ---------------- sound (tiny synth) ---------------- */
+var AC = null;
+function beep(f0, f1, dur, type, vol, delay){
+  if(!S.sound) return;
+  dur = (dur || 0.15) / TIME_SCALE; delay = (delay || 0) / TIME_SCALE;
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if(AC.state === "suspended") AC.resume();
+    var t = AC.currentTime + (delay||0);
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(f1,1), t+dur);
+    g.gain.setValueAtTime(vol||0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function meow(){ beep(620, 1180, 0.16, "sawtooth", 0.045); beep(1180, 560, 0.22, "sawtooth", 0.04, 0.14); }
+
+/* ---------------- gameplay (physics unchanged from v1.1) ---------------- */
+/* Static ready frame / flourish -> charging: the pat-pat
+   animation plays once from frame 1 (chargeAnimMs reset by the
+   caller), speeds up slightly with power, then holds its last
+   frame; chargeBlend presses the cat down over ~0.2s of game
+   time, with a small dust puff at the paws. */
+function beginChargePose(){
+  /* every entry into charging (awake press, wake-then-hold, demo)
+     replays the ready animation once from frame 1 */
+  idleCat.chargeAnimMs = 0;
+  pose.sweetPop = 0;
+  if(HAS_GSAP && !REDUCED)
+    gsap.fromTo(pose, {chargeBlend:0},
+      {chargeBlend:1, duration:0.24, ease:"power2.out", overwrite:true});
+  else pose.chargeBlend = 1;
+  dustPuff(S.x, groundY() + 10, 6, catSize()*0.42);
+}
+function pressStart(){
+  if(S.pressed || S.demo) return;
+  if(S.phase === "waking"){
+    /* re-grabbing during the stretch: hold through to auto-charge */
+    S.pressed = true; idleCat.wakeHeld = true;
+    holdBtn.classList.add("pressed");
+  } else if(S.phase === "idle" && idleCat.mode === "sleep"){
+    /* asleep: lazy stretch + yawn (10 frames) first
+       (~1.84 real seconds), never jump straight from the press;
+       holding through flows into charging once it finishes */
+    S.pressed = true; idleCat.wakeHeld = true;
+    idleCat.wakeStart = performance.now();
+    idleCat.wakeUntil = idleCat.wakeStart + WAKE_MS;
+    setPhaseUI("waking"); holdBtn.classList.add("pressed");
+    spawnComic("哈欠～", S.x - catSize()*0.45, groundY() - catSize()*1.25,
+      0xe04e2e, -0.08, 0.9);
+    beep(430, 230, 0.30, "sine", 0.07);
+  } else if(S.phase === "idle"){
+    /* awake (static frame or mid-flourish): charge immediately,
+       and the ready animation plays once from its first frame,
+       then holds the last frame while the button stays held */
+    resetIdleCat();
+    idleCat.chargeAnimMs = 0;
+    S.pressed = true; setPhaseUI("charging"); holdBtn.classList.add("pressed");
+    beginChargePose();
+  } else if(S.phase === "air"){
+    S.pressed = true; S.rotating = true; holdBtn.classList.add("pressed");
+    setHold("✋","放開停轉！","未到目標就要放手");
+  }
+}
+function pressEnd(){
+  if(!S.pressed || S.demo) return;
+  S.pressed = false; holdBtn.classList.remove("pressed");
+  if(S.phase === "waking"){
+    idleCat.wakeHeld = false;   /* tap: stretch finishes into ready, no jump */
+    setHold("伸", "伸懶腰…", "伸完返準備動作，再撳先蓄力");
+  }
+  else if(S.phase === "charging"){ jump(); }
+  else if(S.phase === "air"){
+    S.rotating = false;
+    setHold("↻","按住翻轉","可以再㩒住修正角度");
+  }
+}
+function jump(){
+  var s = H/560;
+  var p = S.power;
+  var over = Math.max(0, p - S.sweetHi);
+  /* overcharge loophole sealed: charging past the sweet zone no
+     longer buys airtime (height caps at the sweet-zone top) and
+     the cat gets dizzy — spin speed drops 1.5% per point over,
+     down to -38%. Charging to 99 is now strictly worse. */
+  var effPower = Math.min(p, S.sweetHi);
+  S.spinFactor = over > 0 ? Math.max(0.62, 1 - over*0.015) : 1;
+  S.vy = -(560 + effPower*6.8) * s;
+  S.vx = (S.wind * 34 + (over > 0 ? rand(-1,1)*over*5.5 : 0)) * s;
+  S.angVel = over > 0 ? rand(-50, 50) : 0;
+  S.airT = 0; S.gusts = [];
+  var nGust = S.demo ? 0 : 1 + (S.streak >= 2 ? 1 : 0) + (S.streak >= 5 ? 1 : 0);
+  var gt = rand(0.22, 0.42);
+  for(var gi=0; gi<nGust; gi++){ S.gusts.push(gt); gt += rand(0.28, 0.45); }
+  S.y = groundY() - 2;
+  S.jumpPower = p; S.inSweet = (p >= S.sweetLo && p <= S.sweetHi);
+  S.power = 0; updatePowerBar();
+  setPhaseUI("air"); meow();
+  catJumpFX();
+  spawnComic(over > 0 ? "衝過頭，頭暈喵！" : "起跳！",
+    S.x + catSize()*0.7, S.y - catSize()*1.7, over > 0 ? 0xdc2626 : 0xe04e2e, -0.14, 1.15);
+  spectatorReact("surprise");
+}
+/* ---- share-card tiers, from physics simulation (v7.1 re-run) ----
+   Spin speed 640+24/streak (cap 830), tailwind +11%/unit, headwind
+   -15%/unit, overcharge capped+dizzy. Absolute max rotation is
+   about 1407 degrees (streak 8+, sweet-spot top ~82, sustained
+   +3.8 tailwind, hold all the way) but that lands ~33 degrees off
+   and staggers. A successful landing (deviation <=18) must sit in
+   a whole-zhou band (342-378 / 702-738 / 1062-1098), so the
+   successful ceiling stays 1098 degrees = 3.05 zhou and a 4-zhou
+   success (1422+) is unreachable. 3 zhou needs streak-raised spin
+   plus a tailwind that survives the gusts (e.g. streak 3 + wind
+   +2.6, release window ~93ms of game time), so it is rare but
+   genuinely achievable — the demo mode proves it. */
+var TIER_MASTER_DEG = 702;   /* 2-zhou success band starts */
+var TIER_SAIYAN_DEG = 1062;  /* 3-zhou success band starts */
+function formatZhou(rotDeg){
+  var z = Math.max(0, rotDeg) / 360;
+  var half = Math.round(z * 2) / 2;
+  if(Math.abs(z - half) <= 0.18){
+    if(half === 0) return "0周";
+    if(half === 0.5) return "半周";
+    if(half % 1 === 0) return half + "周";
+    return Math.floor(half) + "周半";   /* e.g. 480deg -> 1周半 */
+  }
+  return (Math.round(z * 10) / 10).toFixed(1).replace(/\.0$/, "") + "周";
+}
+function cardTier(kind, rotDeg){
+  var success = (kind === "perfect" || kind === "good");
+  if(!success) return "fail";
+  if(rotDeg >= TIER_SAIYAN_DEG) return "saiyan";
+  if(rotDeg >= TIER_MASTER_DEG) return "master";
+  return "success";
+}
+var TIER_HEADLINE = {
+  fail:    "對不起，其實我家的貓不會後空翻",
+  success: "我家的貓可以後空翻，要不要來看看",
+  master:  "我家的貓可以後空翻，要不要來看看",
+  saiyan:  "超級撒亞貓覺醒！"
+};
+/* Landing judge: the ONLY place success is decided. The visual
+   pose is derived from this result (see landingVisual), so a cat
+   shown standing steady on four paws is always a success, and a
+   19-degree landing is always shown tilted and unsteady.
+   signed: + = rotated past upright, - = short of upright. */
+function judgeLanding(rot, targetFlips){
+  var norm = ((rot % 360) + 360) % 360;
+  var signed = ((norm + 180) % 360) - 180;
+  var dev = Math.abs(signed);
+  var flips = Math.round(rot / 360);
+  var kind;
+  if(rot < 300 || flips < 1) kind = "fall";
+  else if(dev <= 6 && flips >= targetFlips) kind = "perfect";
+  else if(dev <= 18) kind = "good";
+  else if(dev <= 42) kind = "stagger";
+  else kind = "fall";
+  return { kind:kind, dev:dev, signed:signed, flips:flips, norm:norm };
+}
+function land(){
+  S.y = groundY(); S.rotating = false;
+  var rot = S.rot;
+  var judged = judgeLanding(rot, S.targetFlips);
+  var dev = judged.dev, flips = judged.flips, kind = judged.kind;
+  S.landSigned = judged.signed;
+  var rating = {perfect:"完美落地！", good:"成功落地！",
+                stagger:"踉蹌幾步", fall: rot < 300 ? "趴低咗…" : "滾走咗…"}[kind];
+
+  var base = {perfect:400, good:220, stagger:70, fall:0}[kind];
+  var flipBonus = Math.max(0, flips-1) * 300;
+  var sweetBonus = S.inSweet ? 80 : 0;
+  var precision = kind==="perfect" ? Math.round((6-dev)*15)
+                : kind==="good" ? Math.max(0, Math.round((18-dev)*4)) : 0;
+  var success = (kind==="perfect" || kind==="good");
+  var streakBonus = success ? S.streak * 30 : 0;
+  var pts = Math.max(0, base + flipBonus + sweetBonus + precision + streakBonus);
+
+  var prevScore = S.score, prevLevel = S.level;
+  if(S.demo){
+    pts = 0;   /* demo: no score, no streak, no best, no wins */
+  } else {
+    if(success){ S.streak++; S.wins++; } else { S.streak = 0; }
+    S.score += pts; S.best = Math.max(S.best, S.score);
+    S.level = 1 + Math.min(S.streak, 9);
+  }
+
+  var captions = {
+    perfect:["型到爆！奧運評判都俾滿分！","四腳穩穩落地，尾巴仲要搖兩下。","呢下後空翻，值得全屋企掌聲！"],
+    good:["企得穩！貓貓表示小意思。","有驚無險，成功完成後空翻！","落地姿勢唔錯，下次挑戰完美！"],
+    stagger:["差少少！踉蹌幾步扮冇事發生。","貓貓：頭先嗰下係我特登嘅。","企得返起身，已經好叻喇。"],
+    fall:["趴低咗…貓貓決定瞓陣先。","呢下唔算，頭先有風！","滾走咗，但氣勢冇輸到。"]
+  };
+  var tier = cardTier(kind, rot);
+  S.result = {
+    kind:kind, rating:rating, tier:tier, headline:TIER_HEADLINE[tier],
+    zhouText:formatZhou(rot),
+    pts:pts, flips:Math.max(flips,0), dev:Math.round(dev),
+    rot:Math.max(0,Math.round(rot)), power:Math.round(S.jumpPower||0), inSweet:!!S.inSweet,
+    streak:S.streak, score:S.score, level:S.level,
+    targetFlips:S.targetFlips,
+    caption:captions[kind][Math.floor(Math.random()*captions[kind].length)]
+  };
+  if(S.demo) S.result.caption = "示範完畢：連勝3效應＋順風+29%，提早放手入1062–1098°成功窗。自己試下啦！";
+  else if(S.targetFlips > 1 && flips < S.targetFlips && kind==="good")
+    S.result.caption += "不過連勝要求雙圈，今次未夠圈數攞滿分。";
+  S.landT = 0; setPhaseUI("landing"); updateHUD();
+  /* GSAP score count-up + streak/level pops (display only) */
+  if(HAS_GSAP && !REDUCED && pts > 0){
+    displayScore.val = prevScore;
+    gsap.to(displayScore, { val:S.score, duration:0.7, ease:"power2.out", overwrite:true,
+      onUpdate:function(){ document.getElementById("hudScore").textContent = Math.round(displayScore.val); } });
+    gsap.fromTo("#hudStreak", {scale:1.55}, {scale:1, duration:0.5, ease:"elastic.out(1,0.45)", overwrite:true});
+    if(S.level > prevLevel)
+      gsap.fromTo("#levelChip", {scale:1.3}, {scale:1, duration:0.55, ease:"back.out(3)", overwrite:true});
+  }
+  catLandFX(kind);
+  if(kind==="perfect") spawnComic("完美落地！", S.x, S.y - catSize()*2.0, 0x16a34a, -0.08, 1.3);
+  else if(kind==="good") spawnComic("成功落地！", S.x, S.y - catSize()*2.0, 0x0ea5a4, -0.08, 1.05);
+  else if(kind==="stagger") spawnComic("踉蹌…", S.x, S.y - catSize()*1.9, 0xd97706, 0.1, 0.95);
+  else spawnComic("趴低咗！", S.x, S.y - catSize()*1.7, 0xdc2626, 0.14, 1.2);
+  spectatorReact(kind==="perfect"||kind==="good" ? "cheer" : "worried");
+  if(kind==="perfect"){ beep(784,784,.14,"triangle",.14); beep(988,988,.14,"triangle",.14,.12); beep(1319,1319,.3,"triangle",.15,.24); }
+  else if(kind==="good"){ beep(659,659,.13,"triangle",.13); beep(880,880,.24,"triangle",.13,.11); }
+  else if(kind==="stagger"){ beep(392,330,.25,"triangle",.11); }
+  else { beep(220,90,.35,"sine",.16); S.shake = 7; }
+  buildShareImage();
+  setTimeout(showResult, 2100);
+}
+function showResult(){
+  if(S.phase !== "landing") return;
+  setPhaseUI("result");
+  var r = S.result;
+  var el = document.getElementById("resultRating");
+  el.textContent = r.headline; el.className = "rating tier-" + r.tier;
+  document.getElementById("resultCard").className =
+    "card result-card tier-" + r.tier + (S.demo ? " demo" : "");
+  document.getElementById("againBtn").textContent = S.demo ? "自己試下" : "再跳一次";
+  /* cards stay simple: fail = headline + welcome line below it
+     (no zhou count); success = headline + aerial-somersault zhou.
+     Every card keeps a small degrees line. Deviation, points,
+     streak and next-tier never appear. */
+  document.getElementById("resultZhou").textContent = r.zhouText;
+  document.getElementById("resultZhouLine").hidden = (r.tier === "fail");
+  document.getElementById("resultFailLine").hidden = (r.tier !== "fail");
+  document.getElementById("resultDegLine").textContent = "轉咗 " + r.rot + "°";
+  if(r.tier === "master")
+    el.textContent = "高手級！我家的貓可以後空翻，要不要來看看";
+  if(r.tier === "saiyan")
+    el.textContent = "超級撒亞貓覺醒！我家的貓可以後空翻，要不要來看看";
+  if(S.demo) el.textContent = "【示範】" + el.textContent;
+  var text = shareText();
+  document.getElementById("waLink").href = "https://wa.me/?text=" + encodeURIComponent(text);
+  document.getElementById("threadsLink").href = "https://www.threads.net/intent/post?text=" + encodeURIComponent(text);
+  document.getElementById("xLink").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
+  document.getElementById("fbLink").href = "https://www.facebook.com/sharer/sharer.php?quote=" + encodeURIComponent(text);
+  document.getElementById("resultOverlay").hidden = false;
+  /* transform-only entrance: opacity is never animated, so the
+     result can never be left invisible by a stalled tween */
+  var cardEl = document.getElementById("resultCard");
+  cardEl.style.opacity="1"; cardEl.style.visibility="inherit";
+  uiFromTo("#resultCard", {y:60, scale:0.97},
+    {y:0, scale:1, duration:0.55, ease:"back.out(1.5)", overwrite:"auto"});
+  uiFromTo("#resultRating", {scale:0.6, rotation:-4},
+    {scale:1, rotation:0, duration:0.8, delay:0.12, ease:"elastic.out(1,0.42)", overwrite:"auto"});
+  uiFromTo("#sharePreview", {rotation:-6, scale:0.85},
+    {rotation:0, scale:1, duration:0.55, delay:0.08, ease:"back.out(2)", overwrite:"auto"});
+  /* Headline first: the share area only expands ~1.2s
+     after the card appears (GSAP delay 0.6 at 0.5x time scale), so
+     there is time to read the result before being asked to share. */
+  var shareRow = document.querySelector(".share-row");
+  if(S.demo){
+    /* demo has one button only: show it at once, no expand animation
+       (the staggered autoAlpha left it invisible over hidden rows) */
+    if(HAS_GSAP){ gsap.killTweensOf(shareRow); gsap.killTweensOf(".share-row > *"); }
+    shareRow.style.height=""; shareRow.style.opacity="1";
+    shareRow.style.marginTop="12px"; shareRow.style.overflow="";
+    var again = document.getElementById("againBtn");
+    again.style.opacity="1"; again.style.visibility="inherit"; again.style.transform="";
+  } else if(HAS_GSAP && !REDUCED){
+    gsap.set(shareRow, {height:0, opacity:0, marginTop:0, overflow:"hidden"});
+    gsap.to(shareRow, {height:"auto", opacity:1, marginTop:12, duration:0.45, delay:0.6,
+      ease:"power2.out", overwrite:"auto",
+      onComplete:function(){ shareRow.style.height=""; shareRow.style.overflow=""; }});
+    uiFromTo(".share-row > *", {y:14},
+      {y:0, duration:0.38, delay:0.72, stagger:0.045, ease:"back.out(2.2)", overwrite:"auto"});
+  } else {
+    shareRow.style.height=""; shareRow.style.opacity=""; shareRow.style.marginTop=""; shareRow.style.overflow="";
+  }
+  /* safety net: whatever the animation layer does, the result card
+     and its buttons are fully visible within 1.8s */
+  setTimeout(function(){
+    if(S.phase !== "result") return;
+    if(HAS_GSAP){ gsap.killTweensOf("#resultCard"); gsap.killTweensOf(shareRow);
+                  gsap.killTweensOf(".share-row > *"); }
+    cardEl.style.opacity="1"; cardEl.style.visibility="inherit"; cardEl.style.transform="";
+    shareRow.style.height=""; shareRow.style.opacity="1";
+    shareRow.style.marginTop="12px"; shareRow.style.overflow="";
+    Array.prototype.forEach.call(shareRow.children, function(el){
+      el.style.opacity="1"; el.style.visibility="inherit"; el.style.transform="";
+    });
+  }, 1800);
+}
+function shareText(){
+  var r = S.result;
+  var tail = "空中翻騰" + r.zhouText + "，轉咗" + r.rot + "°。";
+  if(r.tier === "fail")
+    return "對不起，其實我家的貓不會後空翻，但是還是歡迎你來我家參觀喔！轉咗" + r.rot + "°。你隻貓又做到嗎？ #我家的貓會後空翻";
+  if(r.tier === "saiyan")
+    return "超級撒亞貓覺醒！我家的貓可以後空翻，要不要來看看！" + tail + "接近極限！ #我家的貓會後空翻";
+  if(r.tier === "master")
+    return "我家的貓可以後空翻，要不要來看看！高手級！" + tail + "你隻貓又做到嗎？ #我家的貓會後空翻";
+  return "我家的貓可以後空翻，要不要來看看！" + tail + "你隻貓又做到嗎？ #我家的貓會後空翻";
+}
+
+/* ================================================================
+   PixiJS rendering: dusk rooftop, parallax layers, particles
+   ================================================================ */
+var app = null, glowTex = null, softTex = null, shadowTex = null;
+var L = {};            /* layers */
+var cat = null;        /* sprite-sheet cat */
+var catShadow = null, catShadow2 = null, chargeRing = null, swoosh = null;
+var fgG = null;
+var motes = [], windLines = [];
+var shiba = null, granny = null, comics = [];
+var spec = { state:"idle", t:0 };
+var particles = [], ghosts = [], rings = [], speedLines = [];
+var PARTICLE_CAP = 220;
+
+function gfx(){ return new PIXI.Graphics(); }
+function fillEllipse(g,x,y,rx,ry,color,alpha){
+  g.lineStyle(0); g.beginFill(color, alpha==null?1:alpha); g.drawEllipse(x,y,rx,ry); g.endFill();
+}
+function fillCircle(g,x,y,r,color,alpha){ fillEllipse(g,x,y,r,r,color,alpha); }
+function fillRect(g,x,y,w,h,color,alpha){
+  g.lineStyle(0); g.beginFill(color, alpha==null?1:alpha); g.drawRect(x,y,w,h); g.endFill();
+}
+function fillRRect(g,x,y,w,h,r,color,alpha){
+  g.lineStyle(0); g.beginFill(color, alpha==null?1:alpha); g.drawRoundedRect(x,y,w,h,r); g.endFill();
+}
+function fillPoly(g,pts,color,alpha){
+  g.lineStyle(0); g.beginFill(color, alpha==null?1:alpha); g.drawPolygon(pts); g.endFill();
+}
+function strokeLine(g,x1,y1,x2,y2,width,color,alpha){
+  g.lineStyle({width:width, color:color, alpha:alpha==null?1:alpha, cap:PIXI.LINE_CAP.ROUND});
+  g.moveTo(x1,y1); g.lineTo(x2,y2); g.lineStyle(0);
+}
+function strokeArc(g,x,y,r,a0,a1,width,color,alpha){
+  g.lineStyle({width:width, color:color, alpha:alpha==null?1:alpha, cap:PIXI.LINE_CAP.ROUND});
+  g.moveTo(x+Math.cos(a0)*r, y+Math.sin(a0)*r);
+  g.arc(x,y,r,a0,a1); g.lineStyle(0);
+}
+function makeCanvasTex(w,h,draw){
+  var cv = document.createElement("canvas"); cv.width=w; cv.height=h;
+  draw(cv.getContext("2d"), w, h);
+  return PIXI.Texture.from(cv);
+}
+function buildTextures(){
+  glowTex = makeCanvasTex(128,128,function(c,w,h){
+    var g = c.createRadialGradient(64,64,2,64,64,62);
+    g.addColorStop(0,"rgba(255,255,255,1)");
+    g.addColorStop(0.35,"rgba(255,255,255,.45)");
+    g.addColorStop(1,"rgba(255,255,255,0)");
+    c.fillStyle=g; c.fillRect(0,0,w,h);
+  });
+  softTex = makeCanvasTex(64,64,function(c,w,h){
+    var g = c.createRadialGradient(32,32,2,32,32,30);
+    g.addColorStop(0,"rgba(255,255,255,1)");
+    g.addColorStop(0.7,"rgba(255,255,255,.55)");
+    g.addColorStop(1,"rgba(255,255,255,0)");
+    c.fillStyle=g; c.fillRect(0,0,w,h);
+  });
+  /* shadow gradient with a dense plateau: the soft particle falloff
+     left only a faint smudge once the cat/grass covered the core,
+     so the contact shadow never read as touching the body. This
+     stays near-solid across the middle and feathers only at the rim. */
+  shadowTex = makeCanvasTex(128,128,function(c,w,h){
+    var g = c.createRadialGradient(64,64,2,64,64,62);
+    g.addColorStop(0,"rgba(255,255,255,1)");
+    g.addColorStop(0.58,"rgba(255,255,255,.88)");
+    g.addColorStop(0.85,"rgba(255,255,255,.38)");
+    g.addColorStop(1,"rgba(255,255,255,0)");
+    c.fillStyle=g; c.fillRect(0,0,w,h);
+  });
+}
+function glowSprite(color, size, alpha){
+  var sp = new PIXI.Sprite(glowTex);
+  sp.anchor.set(0.5); sp.tint = color; sp.width = size; sp.height = size;
+  sp.alpha = alpha==null?0.6:alpha;
+  return sp;
+}
+/* Scene-surface shadow: a soft radial-gradient sprite laid flat on
+   the dirt / deck boards in a scene layer under the characters.
+   It is never part of a character sprite and never rotates or hops
+   with one — only its size/opacity answer to the character's height
+   above that surface, and it is offset down-right from the feet
+   (sun upper-left) and skewed to the surface perspective, so it
+   reads as light blocked on the ground, not a disc stuck to feet. */
+function sceneShadow(color){
+  var sp = new PIXI.Sprite(shadowTex || softTex);
+  sp.anchor.set(0.5); sp.tint = color;
+  return sp;
+}
+
+/* ---------- backdrop builders (shared by stage + share image) ---------- */
+/* ================================================================
+   Hand-drawn courtyard background (assets/courtyard-bg.webp,
+   900x1600, cel-shaded game art: house + engawa + laundry +
+   windsock right, utility pole + block wall left, dirt yard with
+   stepping stones and dandelions, no characters, no text, no mat).
+   Drawn cover-fit (never stretched), anchored so the dirt yard
+   line (image v=0.76) sits at bgAnchorY() — never at the cat's
+   groundY(), so grounding the cat lower cannot drag the scene
+   down with it; spectators are placed by image coordinates so
+   they stand on the engawa deck.
+   ================================================================ */
+var BG_W = 900, BG_H = 1600, BG_GROUND_V = 0.76;
+/* Standing spots on the engawa, in background-image coordinates.
+   The deck's top boards are a thin diagonal band: back edge
+   v~0.67 at u=0.65 sloping to v~0.69 at u=0.90, front edge
+   v~0.71 to v~0.735 over the same span. The clear stretch of
+   boards sits between the terracotta pot on the deck's left end
+   (u~0.57-0.65) and the big ground pot in the front-right
+   corner, whose foliage dome starts at u~0.81 / v~0.715 — the
+   old granny spot (0.885, 0.725) put her sandals right on that
+   foliage, i.e. standing on the potted plant. Both spectators
+   now stand left of it, feet on the boards' front third, the
+   shiba's paws a touch higher than granny's sandals to follow
+   the deck's downward slope to the right. Stage and share
+   image both read these, so they can never drift apart. */
+var GRANNY_UV = [0.80, 0.715], SHIBA_UV = [0.69, 0.700];
+var bgTex = null, bgSprite = null;
+var BG = { x:0, y:0, w:0, h:0 };   /* drawn rect in stage coords */
+function loadBackground(){
+  if(!HAS_PIXI || bgTex) return;
+  var img = new Image();
+  img.onload = function(){
+    try{
+      bgTex = PIXI.Texture.from(img);
+      if(bgSprite) bgSprite.texture = bgTex;
+    }catch(e){}
+  };
+  img.src = "assets/courtyard-bg.webp";
+}
+function bgPoint(u, v){ return { x: BG.x + u*BG.w, y: BG.y + v*BG.h }; }
+function layoutBackground(w, h, gy){
+  var dw = w * 1.05, dh = dw * BG_H / BG_W;
+  if(dh < h * 1.04){ dh = h * 1.04; dw = dh * BG_W / BG_H; }
+  BG.w = dw; BG.h = dh;
+  BG.x = (w - dw) / 2;
+  BG.y = clamp(gy - BG_GROUND_V * dh, h - dh, 0);
+  return BG;
+}
+
+/* ================================================================
+   Spectators, re-registered with the same forge pipeline
+   (assets/spectator-sprites.webp, 4x2 atlas of 360x525 frames):
+   master granny + shiba pose sheet, flood-fill white keying with
+   defringe, connected-component slicing, every frame registered
+   bottom-centre on the shared feet baseline (y=518) at one
+   uniform scale — no baked ground ellipse, their shadows are
+   projected onto the deck boards by the scene layer (sceneShadow).
+   Frames: 1 granny idle, 2 granny shocked, 3 granny cheering,
+   4 granny worried, 5 shiba idle, 6 shiba confused,
+   7 shiba excited, 8 shiba scared.
+   Reaction timing table (forge retime): elastic pop on frame
+   change, cheer hops, surprise hop, idle breathing squash and
+   worried tremble — uniform scale only, never stretched.
+   ================================================================ */
+var SPEC_ANIM = {
+  frames: { idle:[1,5], surprise:[2,6], cheer:[3,7], worried:[4,8] },
+  popFrom:0.9, popSec:0.5, staggerSec:0.06,
+  cheerHopPx:12, cheerHopSec:0.22, cheerHops:3,
+  surpriseHopPx:7, surpriseHopSec:0.16,
+  breathAmp:0.012, trembleRad:0.010
+};
+var SPEC_W = 360, SPEC_H = 525;
+var specFrameTex = null;   /* [null, tex1..tex8] once the atlas loads */
+function loadSpectatorSprites(){
+  if(!HAS_PIXI || specFrameTex) return;
+  var img = new Image();
+  img.onload = function(){
+    try{
+      var base = PIXI.Texture.from(img);
+      specFrameTex = [null];
+      for(var i=0;i<8;i++){
+        var r = Math.floor(i/4), c = i%4;
+        specFrameTex.push(new PIXI.Texture(base.baseTexture,
+          new PIXI.Rectangle(c*SPEC_W, r*SPEC_H, SPEC_W, SPEC_H)));
+      }
+      [granny, shiba].forEach(function(sp){ if(sp) sp.setFrame(sp.frame, true); });
+    }catch(e){}
+  };
+  img.src = "assets/spectator-sprites.webp";
+}
+function makeSpectator(){
+  var root = new PIXI.Container();
+  var sprite = new PIXI.Sprite(PIXI.Texture.EMPTY);
+  sprite.tint = 0xfff0dd;           /* warm scene light, kills white fringe */
+  sprite.anchor.set(0.5, 0.9886);   /* feet baseline */
+  root.addChild(sprite);
+  var obj = { root:root, sprite:sprite, frame:0, baseY:0, scaleK:0.2,
+    setFrame:function(n, force){
+      if(obj.frame === n && !force) return;
+      obj.frame = n;
+      if(specFrameTex && specFrameTex[n]) sprite.texture = specFrameTex[n];
+    },
+    setScaleK:function(k){ obj.scaleK = k; sprite.scale.set(k, k); } };
+  return obj;
+}
+function spectatorReact(state, instant){
+  spec.state = state; spec.t = 0;
+  var frames = SPEC_ANIM.frames[state] || SPEC_ANIM.frames.idle;
+  [[granny, frames[0]], [shiba, frames[1]]].forEach(function(pair, idx){
+    var sp = pair[0];
+    if(!sp) return;
+    var changed = sp.frame !== pair[1];
+    sp.setFrame(pair[1]);
+    if(instant || !HAS_GSAP || REDUCED) return;
+    if(changed || state === "surprise"){
+      var k = sp.scaleK;   /* uniform pop, no stretch */
+      gsap.fromTo(sp.sprite.scale, {x:k*SPEC_ANIM.popFrom, y:k*SPEC_ANIM.popFrom},
+        {x:k, y:k, duration:SPEC_ANIM.popSec, delay:idx*SPEC_ANIM.staggerSec, ease:"elastic.out(1,0.45)", overwrite:true});
+    }
+    if(state === "cheer")
+      gsap.fromTo(sp.root.position, {y:sp.baseY},
+        {y:sp.baseY-SPEC_ANIM.cheerHopPx, duration:SPEC_ANIM.cheerHopSec, delay:idx*0.07, yoyo:true, repeat:SPEC_ANIM.cheerHops, ease:"power2.out", overwrite:"auto"});
+    else if(state === "surprise")
+      gsap.fromTo(sp.root.position, {y:sp.baseY},
+        {y:sp.baseY-SPEC_ANIM.surpriseHopPx, duration:SPEC_ANIM.surpriseHopSec, delay:idx*0.05, yoyo:true, repeat:1, ease:"power2.out", overwrite:"auto"});
+  });
+}
+function spawnComic(text,x,y,color,rot,scale){
+  if(!app || !L.fx) return;
+  var t=new PIXI.Text(text,{
+    fontFamily:'"Noto Sans TC","PingFang TC",sans-serif',
+    fontSize:Math.round(Math.min(34,W*0.088)*(scale||1)),fontWeight:"900",fill:color,
+    stroke:0xfffdf4,strokeThickness:7,
+    dropShadow:true,dropShadowColor:0x3d2b1a,dropShadowDistance:3,dropShadowAlpha:0.55
+  });
+  t.anchor.set(0.5);
+  t.position.set(clamp(x,74,W-74),Math.max(52,y));
+  t.rotation=rot||0;
+  L.fx.addChild(t);
+  comics.push({node:t,t:0,life:1.25});
+  if(HAS_GSAP && !REDUCED)
+    gsap.fromTo(t.scale,{x:0.25,y:0.25},{x:1,y:1,duration:0.6,ease:"elastic.out(1,0.42)"});
+}
+
+/* ---------- stage assembly ---------- */
+function initPixi(){
+  if(!HAS_PIXI){
+    pixiHost.innerHTML = "<div class='pixi-fallback'>畫面載入唔到，請重新整理再試。</div>";
+    return false;
+  }
+  DPR = Math.min(window.devicePixelRatio || 1, 3);
+  var appOpts = {
+    width: 800, height: 500, antialias: true, backgroundColor: 0x79c9f2,
+    resolution: DPR, autoDensity: true, powerPreference: "high-performance"
+  };
+  try {
+    app = new PIXI.Application(appOpts);
+  } catch (e) {
+    /* WebGL unavailable (e.g. hardware acceleration off): retry on the
+       Canvas2D renderer instead of leaving a blank gradient stage. */
+    try {
+      appOpts.forceCanvas = true;
+      app = new PIXI.Application(appOpts);
+    } catch (e2) {
+      pixiHost.innerHTML = "<div class='pixi-fallback'>畫面載入唔到，請重新整理再試。</div>";
+      return false;
+    }
+  }
+  /* v6.2: keep the canvas backing store at devicePixelRatio (cap 3).
+     The old Canvas2D cap of resolution 1 made the whole stage render
+     at CSS pixels and upscale ~3x on phones — the blocky UI. Sprite
+     and background sources are several times their display size, and
+     HUD text is DOM, so everything stays crisp. resize() applies a
+     total-pixel budget so large desktop windows stay smooth. */
+  app.view.setAttribute("aria-hidden","true");
+  pixiHost.appendChild(app.view);
+  buildTextures();
+
+  L.root = new PIXI.Container(); app.stage.addChild(L.root);
+  L.bg = new PIXI.Container(); L.root.addChild(L.bg);         /* hand-drawn courtyard */
+  bgSprite = new PIXI.Sprite(bgTex || PIXI.Texture.EMPTY);
+  L.bg.addChild(bgSprite);
+  L.mid = new PIXI.Container(); L.root.addChild(L.mid);       /* spectators + wind streaks */
+  L.shadowLayer = new PIXI.Container(); L.root.addChild(L.shadowLayer);
+  L.trail = new PIXI.Container(); L.root.addChild(L.trail);
+  L.catLayer = new PIXI.Container(); L.root.addChild(L.catLayer);
+  L.fg = new PIXI.Container(); L.root.addChild(L.fg);   /* foreground grass over feet */
+  L.fx = new PIXI.Container(); L.root.addChild(L.fx);
+
+  catShadow = sceneShadow(0x4a2c14); L.shadowLayer.addChild(catShadow);
+  catShadow2 = sceneShadow(0x38200e); L.shadowLayer.addChild(catShadow2);
+  fgG = gfx(); L.fg.addChild(fgG);
+  chargeRing = gfx(); L.shadowLayer.addChild(chargeRing);
+  swoosh = gfx(); L.trail.addChild(swoosh);
+
+  cat = makeSpriteCat();
+  L.catLayer.addChild(cat.root);
+  loadBackground();
+  loadCatSprites();
+  loadSpectatorSprites();
+
+  /* ambient dust motes */
+  var moteCount = REDUCED ? 14 : 36;
+  for(var i=0;i<moteCount;i++){
+    var m = glowSprite(0xfff2b0, rand(6,13), rand(0.10,0.26));
+    m.userData = { fx:Math.random(), fy:Math.random(), sp:rand(0.008,0.03), ph:rand(0,6.28) };
+    L.fx.addChild(m); motes.push(m);
+  }
+  /* wind streaks */
+  for(var j=0;j<6;j++){
+    var wl = gfx();
+    strokeLine(wl,0,0,52,0,3,0xffffff,0.95);
+    wl.alpha = 0.22;
+    wl.userData = { x:Math.random(), fy:0.20+j*0.105 };
+    L.mid.addChild(wl); windLines.push(wl);
+  }
+  layoutScene();
+  return true;
+}
+function clearContainer(ctn){
+  while(ctn.children.length){
+    var ch = ctn.children[0];
+    ctn.removeChild(ch);
+    if(ch.destroy) ch.destroy({children:true});
+  }
+}
+function layoutScene(){
+  if(!app) return;
+  layoutBackground(W, H, bgAnchorY());   /* background never follows the cat */
+  if(bgSprite){
+    bgSprite.position.set(BG.x, BG.y);
+    bgSprite.scale.set(BG.w / BG_W, BG.h / BG_H);
+  }
+
+  /* spectators on the engawa (right), sized to the house door,
+     granny by the open door, shiba in front-left of her */
+  windLines.forEach(function(wl){ if(wl.parent) wl.parent.removeChild(wl); });
+  clearContainer(L.mid);
+  windLines.forEach(function(wl){ L.mid.addChild(wl); });
+  var specK = clamp(BG.h * 0.19, 100, 162) / SPEC_H;
+  /* shadows first, in the scene layer: fixed on the engawa boards
+     at each spectator's standing spot, skewed to the deck slope.
+     The sprites are added after, so feet draw over the shadow's
+     top edge and stay planted on the boards. */
+  function deckShadow(u, v, wFrac){
+    var pt = bgPoint(u, v);
+    var sh = sceneShadow(0x6b4423);
+    sh.baseX = pt.x; sh.baseY = pt.y; sh.wFrac = wFrac;
+    sh.position.set(pt.x + specK*SPEC_W*0.06, pt.y + 2);
+    sh.rotation = 0.20;   /* deck boards slope down to the right */
+    L.mid.addChild(sh);
+    return sh;
+  }
+  var grannyShadow = deckShadow(GRANNY_UV[0], GRANNY_UV[1], 0.72);
+  var shibaShadow = deckShadow(SHIBA_UV[0], SHIBA_UV[1], 0.84);
+  granny = makeSpectator();
+  granny.setScaleK(specK);
+  granny.shadow = grannyShadow;
+  var gp = bgPoint(GRANNY_UV[0], GRANNY_UV[1]);
+  granny.baseX = gp.x; granny.baseY = gp.y;
+  granny.root.position.set(gp.x, gp.y);
+  L.mid.addChild(granny.root);
+  shiba = makeSpectator();
+  shiba.setScaleK(specK);
+  shiba.shadow = shibaShadow;
+  var sp2 = bgPoint(SHIBA_UV[0], SHIBA_UV[1]);
+  shiba.baseX = sp2.x; shiba.baseY = sp2.y;
+  shiba.root.position.set(sp2.x, sp2.y);
+  L.mid.addChild(shiba.root);
+  spectatorReact(spec.state, true);
+
+  if(cat) cat.root.scale.set(1);
+}
+function resize(){
+  var r = stageWrap.getBoundingClientRect();
+  W = Math.max(300, r.width); H = Math.max(300, r.height);
+  if(app){
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var budget = Math.sqrt(2600000 / Math.max(1, W * H));
+    DPR = Math.max(1, Math.min(dpr, budget));
+    if(Math.abs(app.renderer.resolution - DPR) > 0.01) app.renderer.resolution = DPR;
+    app.renderer.resize(W,H);
+    layoutScene();
+  }
+  S.x = clamp(S.x, W*0.12, W*0.66);
+  if(S.phase==="idle" || S.phase==="tutorial" || S.phase==="charging" || S.phase==="waking") S.y = groundY();
+  if(S.phase==="idle" || S.phase==="tutorial" || S.phase==="waking") S.x = W*0.36;
+}
+
+/* ================================================================
+   The cat: ONE forge atlas (assets/cat-forge-atlas.webp, 5x4 grid
+   of 500x460 frames, 20 poses of the same master cat). Every
+   ground pose is registered bottom-centre: bbox centre x=250,
+   feet on the shared baseline y=444; air poses are centred in
+   the frame. Pose map:
+     0 ready wiggle      1 charge crouch    2 charge crouch+puff
+     3 lick A            4 lick B           5 happy sit A
+     6 happy sit B       7 sleep loaf       8 sleep curl
+     9 sleep belly-up   10 stretch yawn    11 stand serious
+    12 jump             13 lean back       14 tuck
+    15 inverted 180     16 spin 270        17 pre-land
+    18 success          19 fail sprawl
+   Idle/charge/lick/sleep/stretch sequences and their variable
+   timing live in the CAT_ANIM table (frames = pose indices);
+   air poses are picked by rotation stage and only rotate by the
+   residual (physics angle - frame nominal angle), so total
+   orientation follows physics with no double rotation. Only a
+   successful landing shows pose 18.
+   ================================================================ */
+var CAT_FRAME_W = 500, CAT_FRAME_H = 460;
+var CAT_ATLAS_COLS = 5, CAT_POSE_COUNT = 20;
+var CAT_POSE = { ready:0, crouch:1, jump:12, lean:13, tuck:14,
+                 inverted:15, spin:16, preLand:17, success:18, fail:19 };
+var CAT_NOMINAL = {12:0, 13:35, 14:100, 15:175, 16:255, 17:310, 18:0, 19:0};
+/* Contact anchor, measured from the registered atlas: distance in
+   source px from frame centre (y=230) to each pose's bbox bottom.
+   Ground poses share the baseline (444-230=214); air poses are
+   centred, so theirs is half the bbox height. Ground placement
+   subtracts CAT_BOTTOM[pose]*scale from the feet line — exactly
+   a bottom-centre anchor, and squash compresses toward the
+   planted feet. */
+var CAT_BOTTOM  = {0:214, 1:214, 2:214, 3:214, 4:214, 5:214, 6:214,
+                   7:214, 8:214, 9:214, 10:214, 11:214, 12:212,
+                   13:156, 14:145, 15:161, 16:169, 17:214, 18:214, 19:214};
+var CAT_ANIM_BOTTOM = 214;   /* shared feet baseline below centre */
+var catFrameTex = null;   /* [tex0..tex19] once the atlas loads */
+function loadCatSprites(){
+  if(!HAS_PIXI || catFrameTex) return;
+  catFrameTex = [];
+  var img = new Image();
+  img.onload = function(){
+    try{
+      var base = PIXI.Texture.from(img);
+      for(var i=0;i<CAT_POSE_COUNT;i++){
+        var r = Math.floor(i/CAT_ATLAS_COLS), c = i%CAT_ATLAS_COLS;
+        catFrameTex[i] = new PIXI.Texture(base.baseTexture,
+          new PIXI.Rectangle(c*CAT_FRAME_W, r*CAT_FRAME_H, CAT_FRAME_W, CAT_FRAME_H));
+      }
+      if(cat){
+        if(cat.animGroup){
+          var poseIdx = CAT_ANIM[cat.animGroup].frames[cat.animIdx];
+          if(catFrameTex[poseIdx]) cat.sprite.texture = catFrameTex[poseIdx];
+        } else cat.setFrame(cat.frame, true);
+      }
+    }catch(e){}
+  };
+  img.src = "assets/cat-forge-atlas.webp";
+}
+function makeSpriteCat(){
+  var root = new PIXI.Container();
+  /* fadeSprite sits UNDER the main sprite and holds the outgoing
+     frame during a cross-fade; the incoming frame fades in over
+     it, so the cat never goes translucent against the yard. */
+  var fadeSprite = new PIXI.Sprite(PIXI.Texture.EMPTY);
+  fadeSprite.tint = 0xfff3e2;
+  fadeSprite.anchor.set(0.5, 0.5);
+  fadeSprite.visible = false;
+  root.addChild(fadeSprite);
+  var sprite = new PIXI.Sprite(PIXI.Texture.EMPTY);
+  sprite.tint = 0xfff3e2;           /* warm scene light, kills white fringe */
+  sprite.anchor.set(0.5, 0.5);
+  root.addChild(sprite);
+  var obj = { root:root, sprite:sprite, fadeSprite:fadeSprite, frame:0,
+    animGroup:null, animIdx:-1, animPos:0, animState:null,
+    pivotDx:0, pivotDy:0, fadeGroup:null, fadeIdx:-1,
+    fadePivotDx:0, fadePivotDy:0,
+    setFrame:function(n, force){
+      if(obj.frame === n && !obj.animGroup && !force) return;
+      obj.frame = n; obj.animGroup = null; obj.animIdx = -1;
+      obj.animState = null; obj.pivotDx = 0; obj.pivotDy = 0;
+      fadeSprite.visible = false; sprite.alpha = 1;
+      sprite.position.set(0, 0);
+      if(catFrameTex && catFrameTex[n]) sprite.texture = catFrameTex[n];
+    },
+    /* state comes from animStateAt(): variable per-frame delays,
+       ping-pong for sleep, once for stretch. On a frame change in
+       a fadeMs animation (sleep/stretch only) the outgoing frame
+       is kept underneath and the incoming frame blends in over
+       fadeMs of real time; charge/lick hard-cut as before. */
+    setAnim:function(group, state){
+      var def = CAT_ANIM[group];
+      obj.animPos = state.pos; obj.animState = state;
+      if(obj.animGroup !== group || obj.animIdx !== state.index){
+        var canFade = def.fadeMs > 0 && obj.animGroup &&
+                      sprite.texture && sprite.texture.baseTexture &&
+                      sprite.texture.baseTexture.source;
+        if(canFade){
+          fadeSprite.texture = sprite.texture;
+          obj.fadeGroup = obj.animGroup; obj.fadeIdx = obj.animIdx;
+          obj.fadePivotDx = obj.pivotDx; obj.fadePivotDy = obj.pivotDy;
+          fadeSprite.visible = true; fadeSprite.alpha = 1;
+        } else {
+          fadeSprite.visible = false; obj.fadeGroup = null; obj.fadeIdx = -1;
+        }
+        obj.animGroup = group; obj.animIdx = state.index;
+        var piv = CAT_ANIM_PIVOT[group][state.index];
+        obj.pivotDx = piv[0]; obj.pivotDy = piv[1];
+        var tex = catFrameTex && catFrameTex[def.frames[state.index]];
+        if(tex) sprite.texture = tex;
+      }
+      if(fadeSprite.visible){
+        var fp = clamp(state.elapsedMs / def.fadeMs, 0, 1);
+        sprite.alpha = easeInOutCubic(fp);
+        if(fp >= 1){
+          fadeSprite.visible = false; sprite.alpha = 1;
+          obj.fadeGroup = null; obj.fadeIdx = -1;
+        }
+      } else sprite.alpha = 1;
+    } };
+  return obj;
+}
+function makeGhostSprite(frame){
+  var sp = new PIXI.Sprite(catFrameTex ? catFrameTex[frame] : PIXI.Texture.EMPTY);
+  sp.tint = 0xfff3e2;
+  sp.anchor.set(0.5, 0.5);
+  return sp;
+}
+function clearGhosts(){
+  ghosts.forEach(function(gh){ if(gh.node.parent) gh.node.parent.removeChild(gh.node); gh.node.destroy({children:true}); });
+  ghosts = [];
+}
+
+/* ---------- particles / fx ---------- */
+function addParticle(node, o){
+  if(!app) return;
+  if(particles.length >= PARTICLE_CAP){
+    var old = particles.shift();
+    if(old.node.parent) old.node.parent.removeChild(old.node);
+    old.node.destroy({children:true});
+  }
+  node.position.set(o.x, o.y);
+  L.fx.addChild(node);
+  particles.push({
+    node:node, vx:o.vx||0, vy:o.vy||0, grav:o.grav==null?520:o.grav,
+    life:o.life||0.8, t:0, spin:o.spin||0, baseAlpha:o.alpha==null?1:o.alpha,
+    grow:o.grow||0, drag:o.drag||0
+  });
+}
+function burst(x,y,n,color,speed,opts){
+  if(!app) return;
+  opts = opts || {};
+  if(REDUCED) n = Math.ceil(n/2);
+  for(var i=0;i<n;i++){
+    var a = Math.random()*Math.PI*2, v = rand(0.25,1)*speed;
+    var sp = new PIXI.Sprite(softTex);
+    sp.anchor.set(0.5); sp.tint = color;
+    var sz = rand(7,15)*(opts.size||1); sp.width=sz; sp.height=sz;
+    addParticle(sp, {
+      x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v-(opts.lift==null?70:opts.lift),
+      life:rand(0.5,1.05), grav:opts.grav==null?520:opts.grav, alpha:0.95
+    });
+  }
+}
+function dustPuff(x,y,n,spread){
+  if(!app) return;
+  if(REDUCED) n = Math.ceil(n/2);
+  for(var i=0;i<n;i++){
+    var sp = new PIXI.Sprite(softTex);
+    sp.anchor.set(0.5); sp.tint = 0xd9b47e;
+    var sz = rand(16,34); sp.width=sz; sp.height=sz*0.62;
+    addParticle(sp, {
+      x:x+rand(-spread,spread), y:y+rand(-4,2),
+      vx:rand(-95,95), vy:rand(-46,-6), life:rand(0.45,0.85),
+      grav:-30, alpha:0.34, grow:1.9, drag:2.4
+    });
+  }
+}
+function confetti(x,y,n){
+  if(!app) return;
+  if(REDUCED) n = Math.ceil(n/2);
+  var colors=[0xffd166,0xff8fab,0x7be3c3,0x8ecbff,0xff9d7a,0xc4b5fd];
+  for(var i=0;i<n;i++){
+    var g = gfx(), wdt=rand(6,11), hgt=rand(4,7);
+    fillRect(g,-wdt/2,-hgt/2,wdt,hgt,colors[i%colors.length],1);
+    var a=rand(-Math.PI*0.85,-Math.PI*0.15), v=rand(190,430);
+    addParticle(g, {
+      x:x+rand(-16,16), y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v,
+      life:rand(0.9,1.6), grav:560, spin:rand(-11,11), alpha:1, drag:0.7
+    });
+  }
+}
+function starBurst(x,y,n,color){
+  if(!app) return;
+  for(var i=0;i<n;i++){
+    var g = gfx(), pts=[], r=rand(6,11);
+    for(var k=0;k<10;k++){
+      var a=-Math.PI/2+k*Math.PI/5, rr=k%2?r*0.45:r;
+      pts.push(Math.cos(a)*rr, Math.sin(a)*rr);
+    }
+    fillPoly(g,pts,color,1);
+    var ang=Math.random()*Math.PI*2, v=rand(60,240);
+    addParticle(g, {
+      x:x, y:y, vx:Math.cos(ang)*v, vy:Math.sin(ang)*v-90,
+      life:rand(0.55,1.0), grav:300, spin:rand(-7,7), alpha:1
+    });
+  }
+}
+function shockRing(x,y,color,maxScale){
+  if(!app || REDUCED) return;
+  var g = gfx();
+  g.lineStyle({width:5,color:color,alpha:0.85});
+  g.drawEllipse(0,0,54,17); g.lineStyle(0);
+  g.position.set(x,y);
+  L.fx.addChild(g);
+  rings.push({node:g,t:0,life:0.55,max:maxScale||2.6});
+}
+function spawnChargeSparkles(big){
+  if(!app) return;
+  var size=catSize(), gy=groundY();
+  var n = big?14:3;
+  for(var i=0;i<n;i++){
+    var sp = new PIXI.Sprite(glowTex);
+    sp.anchor.set(0.5);
+    sp.tint = S.power>S.sweetHi ? 0xff7a5c : 0x7be3a8;
+    var sz=rand(10,22); sp.width=sz; sp.height=sz;
+    addParticle(sp,{
+      x:S.x+rand(-size*0.85,size*0.85), y:gy-rand(0,size*0.5),
+      vx:rand(-16,16), vy:rand(-105,-55), life:rand(0.35,0.65),
+      grav:-60, alpha:0.85
+    });
+  }
+}
+function catJumpFX(){
+  var gy=groundY();
+  dustPuff(S.x, gy+8, 16, catSize()*0.55);
+  burst(S.x, gy-6, 10, S.inSweet?0x7be3a8:0xffd9a0, 130, {lift:60});
+  shockRing(S.x, gy+10, S.inSweet?0x4ade80:0xffd166, 2.0);
+  gKill(pose);
+  pose.landSquash=0; pose.landY=0; pose.landRot=0; pose.sprawl=0;
+  pose.chargeBlend=0; pose.sweetPop=0;
+  if(HAS_GSAP){
+    gsap.fromTo(pose,{stretch:1},{stretch:0,duration:0.6,ease:"elastic.out(1,0.42)",overwrite:true});
+  } else pose.stretch=0;
+}
+function catLandFX(kind){
+  var gy=groundY(), size=catSize();
+  gKill(pose);
+  pose.stretch=0;
+  if(HAS_GSAP){
+    gsap.timeline()
+      .to(pose,{landSquash:1,duration:0.09,ease:"power2.out"})
+      .to(pose,{landSquash:0,duration:0.75,ease:"elastic.out(1,0.34)"});
+  }
+  if(kind==="perfect"){
+    dustPuff(S.x,gy+8,12,size*0.5);
+    confetti(S.x, S.y-size*0.9, 72);
+    starBurst(S.x, S.y-size*0.85, 16, 0xffd166);
+    shockRing(S.x, gy+10, 0xffd166, 3.1);
+    shockRing(S.x, gy+10, 0xff8fab, 2.2);
+    if(HAS_GSAP){
+      gsap.timeline({delay:0.10})
+        .to(pose,{landY:-size*0.34,proud:1,duration:0.24,ease:"power2.out"})
+        .to(pose,{landY:0,duration:0.30,ease:"bounce.out"})
+        .to(pose,{landY:-size*0.16,duration:0.18,ease:"power2.out"})
+        .to(pose,{landY:0,duration:0.34,ease:"bounce.out"});
+    } else pose.proud=1;
+  } else if(kind==="good"){
+    dustPuff(S.x,gy+8,14,size*0.55);
+    burst(S.x, S.y-size*0.7, 24, 0x7be3c3, 200);
+    starBurst(S.x, S.y-size*0.8, 8, 0x7be3c3);
+    shockRing(S.x, gy+10, 0x2dd4bf, 2.4);
+    if(HAS_GSAP){
+      gsap.timeline({delay:0.10})
+        .to(pose,{landY:-size*0.17,proud:0.6,duration:0.20,ease:"power2.out"})
+        .to(pose,{landY:0,duration:0.36,ease:"bounce.out"});
+    } else pose.proud=0.6;
+  } else if(kind==="stagger"){
+    dustPuff(S.x,gy+8,18,size*0.65);
+    burst(S.x, gy-4, 10, 0xffd9a0, 120);
+    if(HAS_GSAP){
+      var wob = S.landSigned > 0 ? -14 : 14;
+      gsap.fromTo(pose,{landRot:wob},{landRot:0,duration:0.95,ease:"elastic.out(1.4,0.16)",overwrite:false});
+    }
+  } else {
+    dustPuff(S.x,gy+8,26,size*0.85);
+    burst(S.x, gy-4, 16, 0xcbb8ff, 150);
+    starBurst(S.x+size*0.4, gy-size*0.8, 7, 0xffd166);
+    if(HAS_GSAP){
+      gsap.to(pose,{sprawl:1,duration:0.42,ease:"back.out(1.6)",overwrite:false});
+    } else pose.sprawl=1;
+  }
+}
+
+/* Air frame by rotation stage. Total visual orientation always
+   equals the physics angle: frame nominal angle minus the canvas
+   residual rotation (canvas turns clockwise, backflip is CCW). */
+function airFrameFor(norm, vy, airT, rot){
+  if(airT < 0.16 && vy < 0 && rot < 25) return CAT_POSE.jump;
+  if(vy > 170 && (norm >= 318 || norm < 20)) return CAT_POSE.preLand;  /* paws-to-ground only near upright */
+  if(norm < 17)  return (rot > 180 ? CAT_POSE.lean : CAT_POSE.jump);
+  if(norm < 67)  return CAT_POSE.lean;
+  if(norm < 137) return CAT_POSE.tuck;
+  if(norm < 215) return CAT_POSE.inverted;
+  if(norm < 282) return CAT_POSE.spin;
+  return CAT_POSE.preLand;
+}
+/* Landing pose from the judged kind + signed deviation:
+   success = pose 18 standing, starting at the exact judged tilt
+   and settling upright; stagger = pose 17 held at the judged tilt
+   (never the triumphant stand); fall = sprawled pose 19. */
+function landingVisual(kind, signed, landT, extra){
+  if(kind === "perfect" || kind === "good"){
+    var settle = clamp(landT / 0.4, 0, 1);
+    settle = 1 - (1 - settle) * (1 - settle);
+    return { frame:CAT_POSE.success, rotDeg:-signed * (1 - settle) };
+  }
+  if(kind === "stagger")
+    return { frame:CAT_POSE.preLand, rotDeg:-signed + (extra || 0) };
+  return { frame:CAT_POSE.fail, rotDeg:(1 - (extra || 0)) * -14 };
+}
+
+/* ---------- per-frame visual update ---------- */
+function updateCatVisual(dt){
+  if(!cat) return;
+  var t=S.time, size=catSize(), gy=groundY();
+  var phase=S.phase;
+  var kind = S.result ? S.result.kind : null;
+  var norm = ((S.rot % 360) + 360) % 360;
+  var frame = CAT_POSE.ready, rotDeg = 0, squashX = 1, squashY = 1, bob = 0, swayX = 0;
+  var animGroup = null, animState = null;
+  /* residual rotation so total orientation = physics angle */
+  function residual(nom){ var d = ((norm - nom + 540) % 360) - 180; return -d; }
+  /* dt is game time (0.5x); animation clocks run in real ms */
+  var realMs = (dt / TIME_SCALE) * 1000;
+
+  if(phase==="waking"){
+    /* lazy stretch + yawn: 140ms transitions, peak yawn held
+       500ms, 55ms cross-fade between frames, feet planted; the
+       last frame morphs the loaf back into the charge crouch */
+    animGroup = "stretch";
+    animState = animStateAt("stretch",
+      Math.max(0, performance.now() - idleCat.wakeStart));
+    var stretchSq = animSquash(animState);
+    squashX = stretchSq.x; squashY = stretchSq.y;
+  } else if(phase==="idle"||phase==="tutorial"){
+    bob = 0;   /* feet stay planted on the dirt; breathing is squash only */
+    if(phase==="idle" && idleCat.mode !== "sleep" && idleCat.playGroup){
+      /* one random flourish (ready or lick), played once at its
+         variable delays — clamped just inside the final frame so
+         it can never wrap before updateIdleCat returns the cat
+         to the static first frame */
+      animGroup = idleCat.playGroup;
+      var playMs = clamp((performance.now() - idleCat.playStart) *
+                           (REDUCED ? 0.5 : 1),
+                         0, idleAnimDurationMs(animGroup) - 0.001);
+      animState = animStateAt(animGroup, playMs);
+      var playSq = animSquash(animState);
+      squashX = playSq.x; squashY = playSq.y;
+    } else if(phase==="idle" && idleCat.mode === "sleep"){
+      /* asleep: ping-pong 1..10..2 at 260ms/frame, breathing
+         squash synced to the same clock, 55ms cross-fade */
+      animGroup = "sleep";
+      var stMs = Math.max(0, idleCat.elapsed - IDLE_SLEEP_SEC) * 1000;
+      animState = animStateAt("sleep", REDUCED ? stMs * 0.5 : stMs);
+      var sleepSq = animSquash(animState);
+      squashX = sleepSq.x; squashY = sleepSq.y;
+    } else {
+      /* ready/opening pose: the charge animation's FIRST frame,
+         held perfectly still — no loop, no breathing squash, no
+         rotation/sway; the pivot offset keeps the body centred
+         and the paws on the ground line. Pressing starts the
+         pat-pat wiggle from this frame and presses the cat down. */
+      animGroup = "charge";
+      idleCat.chargeAnimMs = 0;
+      animState = animStateAt("charge", 0);
+      var readySq = animSquash(animState);
+      squashX = readySq.x; squashY = readySq.y;
+    }
+  } else if(phase==="charging"){
+    /* pat pat 搖 ONCE: the ready animation plays a single pass
+       (clock a little faster as power builds, 1x -> ~1.5x,
+       real-time so the 0.5x game clock never slows it), then the
+       clock clamps at CHARGE_ANIM_MS and the LAST frame is held
+       for the rest of the hold — no wrap, no repeat. Squash
+       blends from the frame-synced bounce into charge
+       compression as chargeBlend presses in, so the held frame
+       keeps only a subtle squash/breathing feel. */
+    animGroup = "charge";
+    var c = S.power/100;
+    var blend = pose.chargeBlend;
+    var inSweetC = S.power >= S.sweetLo && S.power <= S.sweetHi;
+    var overFrac = clamp((S.power - S.sweetHi)/22, 0, 1);
+    var rate = (1 + 0.5*c + (inSweetC ? 0.08 : 0)) * (REDUCED ? 0.5 : 1);
+    idleCat.chargeAnimMs = Math.min(CHARGE_ANIM_MS,
+                                    idleCat.chargeAnimMs + realMs * rate);
+    animState = animStateAt("charge", idleCat.chargeAnimMs);
+    var chargeSq = animSquash(animState);
+    var pressY = 1.0 - 0.06*c + pose.sweetPop*0.04
+               + (inSweetC && !REDUCED ? Math.sin(t*10)*0.010 : 0);
+    var pressX = 1.0 + 0.045*c - pose.sweetPop*0.03;
+    squashY = lerp(chargeSq.y, pressY, blend);
+    squashX = lerp(chargeSq.x, pressX, blend);
+    var wiggleHz = 12 + 8*c + (inSweetC ? 3 : 0);   /* game-time; real Hz is half */
+    /* smooth deterministic wiggle only — no per-frame random
+       rotation, which read as jitter; overcharge shake is a
+       smooth high-frequency sine, not white noise */
+    /* wiggle/sway belong to the single play-through: they settle
+       to zero as the last frame is reached, so the held pose is
+       truly still (overcharge shake above sweetHi is kept) */
+    var wiggleAmp = clamp((CHARGE_ANIM_MS - idleCat.chargeAnimMs) / 180, 0, 1);
+    rotDeg = Math.sin(t*wiggleHz) * (0.15 + 0.55*c) * blend * wiggleAmp
+           + (overFrac > 0 && !REDUCED
+              ? (Math.sin(t*47)*0.9 + Math.sin(t*31+1.3)*0.5) * overFrac : 0);
+    swayX = REDUCED ? 0
+          : Math.sin(t*wiggleHz + 1.2) * size*0.006 * c * blend * wiggleAmp;
+  } else if(phase==="air"){
+    frame = airFrameFor(norm, S.vy, S.airT, S.rot);
+    rotDeg = residual(CAT_NOMINAL[frame]);
+    squashY = 1 + pose.stretch*0.10; squashX = 1 - pose.stretch*0.05;
+  } else {                                       /* landing / result */
+    var lv = landingVisual(kind, S.landSigned, S.landT,
+      kind === "stagger" ? pose.landRot + Math.sin(S.landT*9)*2.5 : pose.sprawl);
+    frame = lv.frame; rotDeg = lv.rotDeg;
+    /* subtle landing-hop squash (~1.07/0.92 at impact, elastic
+       recovery in catLandFX), feet planted via the pivot math */
+    squashY = 1 - pose.landSquash*0.08 + pose.proud*0.02;
+    squashX = 1 + pose.landSquash*0.07 - pose.proud*0.01;
+  }
+  if(animGroup) cat.setAnim(animGroup, animState);
+  else cat.setFrame(frame);
+
+  var k = (size*2.55) / CAT_FRAME_W;              /* big, clear cat */
+  /* one atlas, one frame size for idle and air poses alike:
+     the cat is exactly the same size in every animation */
+  var ks = k;
+  cat.sprite.scale.set(ks*squashX, ks*squashY);
+  /* bottom-centre pivot compensation: shift each frame by its
+     measured offset (scaled with squash, so the bbox centre stays
+     on the pivot even while squashing). The outgoing cross-fade
+     frame keeps its own offset underneath. */
+  if(animGroup){
+    cat.sprite.position.set(cat.pivotDx*ks*squashX, cat.pivotDy*ks*squashY);
+    cat.fadeSprite.scale.set(ks*squashX, ks*squashY);
+    cat.fadeSprite.position.set(cat.fadePivotDx*ks*squashX,
+                                cat.fadePivotDy*ks*squashY);
+  }
+
+  var trembleX=0, trembleY=0;
+  if(phase==="charging" && S.power>S.sweetHi && !REDUCED){
+    var over=Math.min(1,(S.power-S.sweetHi)/22);
+    trembleX=(Math.sin(t*43)*2.4 + Math.sin(t*29+1.3)*1.1)*over;
+    trembleY=Math.sin(t*37+0.7)*0.8*over;
+  }
+  var feetY = gy + 12;   /* paw contact line on the dirt */
+  var cy;
+  if(phase==="air") cy = S.y - size*0.85 + trembleY;
+  else cy = feetY - (animGroup ? CAT_ANIM_BOTTOM : CAT_BOTTOM[frame])*k*squashY
+            + bob + pose.landY + trembleY;
+  cat.root.position.set(S.x + swayX + trembleX, cy);
+  cat.root.rotation = rotDeg * Math.PI/180;
+
+  /* Soft dark oval shadow projected on the dirt (scene layer, under
+     the cat, never part of the sprite): centred on the paw contact
+     line so its dense core sits directly beneath the paws and its
+     top edge tucks behind them, wide enough to show at both ends
+     of the body. A second, darker core oval under the paws deepens
+     the contact. Both stay on the ground plane while the cat jumps
+     — only shrinking, fading and drifting slightly down-right as
+     height grows — so the cat is locked to the surface at rest and
+     its height stays readable in the air. */
+  var hgt=clamp((gy-S.y+Math.max(0,-pose.landY))/(H*0.55),0,1);
+  var chargeSpread = phase==="charging" ? 1 + (S.power/100)*0.16
+    : (animGroup==="lick" ? 0.80 : animGroup==="sleep" ? 1.02
+     : animGroup==="stretch" ? 0.95 : animGroup==="charge" ? 1.04 : 1);
+  var shW=size*(2.30-hgt*0.90)*chargeSpread;
+  catShadow.position.set(S.x+size*(0.02+hgt*0.34), feetY+2+hgt*3);
+  catShadow.width=shW; catShadow.height=shW*0.30;
+  catShadow.rotation=0.02;
+  catShadow.alpha=0.88-hgt*0.44;
+  catShadow2.position.set(S.x-size*(0.04-hgt*0.10), feetY+1+hgt*3);
+  catShadow2.width=shW*0.66; catShadow2.height=shW*0.66*0.30;
+  catShadow2.rotation=0.02;
+  catShadow2.alpha=0.60-hgt*0.32;
+
+  /* charge ring: green in sweet zone, red when over */
+  chargeRing.clear();
+  if(phase==="charging"){
+    var inSweet=S.power>=S.sweetLo&&S.power<=S.sweetHi;
+    var over2=S.power>S.sweetHi;
+    var col=inSweet?0x4ade80:(over2?0xff6b4a:0xffd166);
+    /* sweet zone: the ring pulses faster and wider, matching the
+       cat's perk-up bounce so the window reads on the cat itself */
+    var pulse=1+Math.sin(t*(inSweet?10:7))*(inSweet?0.09:0.045);
+    chargeRing.lineStyle({width:inSweet?5:4,color:col,alpha:0.9});
+    chargeRing.drawEllipse(S.x,feetY+5,size*1.02*pulse,size*0.20*pulse);
+    chargeRing.lineStyle({width:2,color:col,alpha:0.4});
+    chargeRing.drawEllipse(S.x,feetY+5,size*1.22*pulse,size*0.26*pulse);
+    chargeRing.lineStyle(0);
+  }
+
+  /* dashed flight trajectory (comic style) */
+  swoosh.clear();
+  if(S.traj.length > 1 && (phase==="air"||phase==="landing"||phase==="result")){
+    swoosh.lineStyle({width:2.8,color:0x3d2b1a,alpha:0.38,cap:PIXI.LINE_CAP.ROUND});
+    for(var ti=0;ti<S.traj.length-1;ti+=2){
+      swoosh.moveTo(S.traj[ti][0],S.traj[ti][1]);
+      swoosh.lineTo(S.traj[ti+1][0],S.traj[ti+1][1]);
+    }
+    swoosh.lineStyle({width:1.6,color:0xffffff,alpha:0.55,cap:PIXI.LINE_CAP.ROUND});
+    for(var tj=0;tj<S.traj.length-1;tj+=2){
+      swoosh.moveTo(S.traj[tj][0],S.traj[tj][1]-1.2);
+      swoosh.lineTo(S.traj[tj+1][0],S.traj[tj+1][1]-1.2);
+    }
+    swoosh.lineStyle(0);
+  }
+  if(phase==="air" && Math.abs(S.angVel)>160){
+    var a0=-S.rot*Math.PI/180;
+    var sweep=clamp(Math.abs(S.angVel)/680,0.3,1.25)*1.9;
+    swoosh.lineStyle({width:6,color:0xf59e0b,alpha:0.5,cap:PIXI.LINE_CAP.ROUND});
+    swoosh.moveTo(S.x+Math.cos(a0+0.6)*size*1.28,(S.y-size*0.85)+Math.sin(a0+0.6)*size*1.28);
+    swoosh.arc(S.x,S.y-size*0.85,size*1.28,a0+0.6,a0+0.6+sweep);
+    swoosh.lineStyle({width:3.4,color:0xe04e2e,alpha:0.42,cap:PIXI.LINE_CAP.ROUND});
+    swoosh.moveTo(S.x+Math.cos(a0+1.1)*size*1.05,(S.y-size*0.85)+Math.sin(a0+1.1)*size*1.05);
+    swoosh.arc(S.x,S.y-size*0.85,size*1.05,a0+1.1,a0+1.1+sweep*0.8);
+    swoosh.lineStyle(0);
+    if(Math.abs(S.rot-S.trailMark)>36){
+      S.trailMark=S.rot;
+      if(ghosts.length<8 && catFrameTex){
+        var gh=makeGhostSprite(frame);
+        gh.position.set(cat.root.position.x, cat.root.position.y);
+        gh.rotation=cat.root.rotation;
+        gh.scale.set(k);
+        gh.alpha=0.18;
+        L.trail.addChild(gh);
+        ghosts.push({node:gh,t:0,life:0.42});
+      }
+      /* sparkle at the tail tip */
+      var ta=a0+2.4;
+      burst(S.x+Math.cos(ta)*size*0.95,(S.y-size*0.85)+Math.sin(ta)*size*0.95,
+            2,0xffd9a0,55,{lift:0,grav:60});
+    }
+  }
+
+  /* dizzy stars orbit */
+  if((phase==="landing"||phase==="result") && (kind==="fall"||kind==="stagger") && !REDUCED){
+    if(Math.random()<dt*7){
+      var sa=t*3.6+rand(0,6.28);
+      starBurst(S.x+size*0.5+Math.cos(sa)*size*0.45,
+                gy-size*(0.95+pose.sprawl*0.1)+Math.sin(sa)*size*0.16,1,0xffd166);
+    }
+  }
+}
+function spawnLeaves(n){
+  if(!app || REDUCED) return;
+  for(var i=0;i<n;i++){
+    var leaf = gfx();
+    fillEllipse(leaf,0,0,7,3.6,[0xe08a3c,0xa8b84f,0xc96a2e][Math.floor(Math.random()*3)],0.95);
+    strokeLine(leaf,-6,0,7,-1,1.6,0x8a5a2e,0.8);
+    addParticle(leaf,{
+      x: S.wind>=0 ? rand(-30,-8) : rand(W+8,W+30), y: rand(H*0.10,H*0.64),
+      vx: S.wind*rand(85,140), vy: rand(4,36),
+      life: rand(2.0,3.4), grav: 14, spin: rand(-5,5), alpha: 0.95, drag: 0.18
+    });
+  }
+}
+function updateSceneVisual(dt){
+  if(!app) return;
+  var t=S.time;
+  /* parallax follows the cat, smoothed */
+  var parTarget=clamp((S.x/W-0.5)*2,-1,1);
+  S.par=lerp(S.par,parTarget,1-Math.exp(-3.2*dt));
+  L.bg.x=-S.par*3;
+  L.mid.x=-S.par*3;   /* same shift: spectators stay planted on the engawa */
+  /* vertical camera follow at jump apex + shake */
+  var camTarget = 0;
+  if(S.phase==="air"){
+    var catCY = S.y - catSize()*0.85;
+    camTarget = clamp(catSize()*1.30 - catCY, 0, catSize()*1.55);
+  }
+  camY = lerp(camY, camTarget, 1-Math.exp(-7*dt));
+  if(S.shake>0){
+    L.root.position.set(rand(-S.shake,S.shake), camY+rand(-S.shake,S.shake));
+  } else L.root.position.set(0, camY);
+
+  /* spectators react: whole-sprite bob/tremble, frames carry the acting */
+  spec.t += dt;
+  if(shiba && granny){
+    if(spec.state === "idle"){
+      shiba.root.position.y = shiba.baseY;
+      granny.root.position.y = granny.baseY;
+      shiba.root.rotation = Math.sin(t*1.7)*0.008;
+      granny.root.rotation = Math.sin(t*1.5+0.8)*0.007;
+      /* breathing squash about the feet anchor (uniform-ish,
+         volume-compensated), phase-offset so they never sync */
+      if(!REDUCED){
+        var gb = 1 + Math.sin(t*1.9)*SPEC_ANIM.breathAmp;
+        var sb = 1 + Math.sin(t*2.3+1.4)*SPEC_ANIM.breathAmp;
+        granny.sprite.scale.set(granny.scaleK*(2-gb), granny.scaleK*gb);
+        shiba.sprite.scale.set(shiba.scaleK*(2-sb), shiba.scaleK*sb);
+      }
+    } else if(spec.state === "worried"){
+      shiba.root.position.y = shiba.baseY;
+      granny.root.position.y = granny.baseY;
+      shiba.root.rotation = Math.sin(t*26)*SPEC_ANIM.trembleRad;
+      granny.root.rotation = Math.sin(t*22+1)*SPEC_ANIM.trembleRad*0.8;
+    } else {
+      shiba.root.rotation = 0;
+      granny.root.rotation = 0;
+    }
+    if(spec.state === "cheer" && !REDUCED && Math.random() < dt*5)
+      starBurst(granny.root.position.x-20, granny.baseY-granny.scaleK*SPEC_H*0.82, 1, 0xff8fab);
+  }
+  /* spectator shadows live on the engawa boards: position fixed at
+     each standing spot (never following the sprite's hop, sway or
+     tremble); only size/opacity shrink and fade while airborne */
+  [granny, shiba].forEach(function(sp){
+    if(!sp || !sp.shadow) return;
+    var hop=clamp((sp.baseY-sp.root.position.y)/26,0,1);
+    var w=sp.scaleK*SPEC_W*sp.shadow.wFrac*(1-hop*0.28);
+    sp.shadow.width=w; sp.shadow.height=w*0.15;
+    sp.shadow.alpha=0.52-hop*0.24;
+  });
+  drawForeground(t, bgAnchorY(), groundY());
+  /* comic words float up and fade */
+  comics = comics.filter(function(cm){
+    cm.t += dt;
+    cm.node.position.y -= dt*34;
+    cm.node.alpha = cm.t > cm.life-0.35 ? Math.max(0,(cm.life-cm.t)/0.35) : 1;
+    if(cm.t >= cm.life){
+      if(cm.node.parent) cm.node.parent.removeChild(cm.node);
+      cm.node.destroy({children:true});
+      return false;
+    }
+    return true;
+  });
+  /* leaves blow through the yard, faster the stronger the wind */
+  if(!REDUCED && Math.random() < dt*(0.9+Math.abs(S.wind)*2.3))
+    spawnLeaves(1);
+
+  /* wind streaks */
+  windLines.forEach(function(wl){
+    wl.userData.x += dt*(0.05+S.wind*0.11);
+    if(wl.userData.x>1.12) wl.userData.x=-0.12;
+    if(wl.userData.x<-0.12) wl.userData.x=1.12;
+    wl.position.set(wl.userData.x*W, wl.userData.fy*H);
+    wl.scale.x=(0.8+Math.abs(S.wind)*0.55)*(S.wind>=0?1:-1);
+    wl.alpha=0.18+Math.abs(S.wind)*0.11+(S.gustFlashT>0?0.38:0);
+  });
+  /* ambient motes */
+  motes.forEach(function(m){
+    var u=m.userData;
+    u.fy-=dt*u.sp; u.fx+=dt*(0.004+S.wind*0.006);
+    if(u.fy<-0.03){u.fy=1.02;u.fx=Math.random();}
+    if(u.fx>1.03)u.fx=-0.02; if(u.fx<-0.03)u.fx=1.02;
+    m.position.set(u.fx*W+Math.sin(t*1.3+u.ph)*9, u.fy*H);
+    m.alpha=(0.35+0.65*Math.abs(Math.sin(t*1.6+u.ph)))*0.34;
+  });
+
+  /* ghosts fade */
+  ghosts=ghosts.filter(function(gh){
+    gh.t+=dt;
+    gh.node.alpha=0.20*Math.max(0,1-gh.t/gh.life);
+    if(gh.t>=gh.life){
+      if(gh.node.parent)gh.node.parent.removeChild(gh.node);
+      gh.node.destroy({children:true});
+      return false;
+    }
+    return true;
+  });
+  /* rings expand */
+  rings=rings.filter(function(r){
+    r.t+=dt;
+    var p=r.t/r.life;
+    r.node.scale.set(0.35+p*r.max);
+    r.node.alpha=Math.max(0,1-p);
+    if(p>=1){
+      if(r.node.parent)r.node.parent.removeChild(r.node);
+      r.node.destroy({children:true});
+      return false;
+    }
+    return true;
+  });
+  /* particles */
+  particles=particles.filter(function(p){
+    p.t+=dt;
+    if(p.drag) { var d=Math.exp(-p.drag*dt); p.vx*=d; p.vy*=d; }
+    p.vy+=p.grav*dt;
+    p.node.position.x+=p.vx*dt;
+    p.node.position.y+=p.vy*dt;
+    if(p.spin) p.node.rotation+=p.spin*dt;
+    if(p.grow){ var gs=1+p.grow*dt; p.node.scale.x*=gs; p.node.scale.y*=gs; }
+    p.node.alpha=p.baseAlpha*clamp(1-p.t/p.life,0,1);
+    if(p.t>=p.life){
+      if(p.node.parent)p.node.parent.removeChild(p.node);
+      p.node.destroy({children:true});
+      return false;
+    }
+    return true;
+  });
+  /* speed lines while spinning fast */
+  if(S.phase==="air" && Math.abs(S.angVel)>330 && !REDUCED){
+    if(speedLines.length<22 && Math.random()<dt*46){
+      var g=gfx(), len=rand(22,46);
+      strokeLine(g,0,0,len,0,3,0xffffff,0.9);
+      L.fx.addChild(g);
+      speedLines.push({node:g,ang:rand(0,Math.PI*2),dist:catSize()*rand(1.15,1.7),t:0,life:rand(0.16,0.3)});
+    }
+  }
+  speedLines=speedLines.filter(function(sl){
+    sl.t+=dt;
+    sl.ang-=dt*clamp(S.angVel,0,900)*Math.PI/180*0.92;
+    var cx=S.x, cy=S.y-catSize()*0.85;
+    sl.node.position.set(cx+Math.cos(sl.ang)*sl.dist, cy+Math.sin(sl.ang)*sl.dist);
+    sl.node.rotation=sl.ang+Math.PI/2;
+    sl.node.alpha=0.5*Math.max(0,1-sl.t/sl.life);
+    if(sl.t>=sl.life){
+      if(sl.node.parent)sl.node.parent.removeChild(sl.node);
+      sl.node.destroy({children:true});
+      return false;
+    }
+    return true;
+  });
+}
+
+/* Foreground grass + corner bushes drawn over feet: depth cue that
+   plants the cat and spectators in the yard instead of on it.
+   Yard tufts anchor to the background line (gy); only the tufts in
+   front of the cat's paws follow the cat's own ground line (catGy). */
+function drawForeground(t, gy, catGy){
+  if(!fgG) return;
+  fgG.clear();
+  var sc = H/560;
+  fillEllipse(fgG,-26,H+16,105*sc,46*sc,0x2f6b2e,0.50);
+  fillEllipse(fgG,W+22,H+20,115*sc,50*sc,0x2f6b2e,0.50);
+  fillEllipse(fgG,-8,H+22,70*sc,32*sc,0x3c7a34,0.45);
+  fillEllipse(fgG,W+4,H+26,76*sc,34*sc,0x3c7a34,0.45);
+  var lean = S.wind*2.2 + (S.gustFlashT>0 ? S.wind*3.5 : 0);
+  function tuft(x, y, h, seed){
+    var cols=[0x4d8f3a,0x67a844,0x3c7a34,0x7ab54f];
+    for(var i=0;i<5;i++){
+      var off=(i-2)*h*0.16, sway=Math.sin(t*2.1+seed+i*1.3)*2.2;
+      fgG.lineStyle({width:Math.max(2,h*0.07),color:cols[(seed+i)%4],alpha:0.92,cap:PIXI.LINE_CAP.ROUND});
+      fgG.moveTo(x+off,y);
+      fgG.quadraticCurveTo(x+off+lean*0.4,y-h*0.6,x+off*1.7+lean+sway,y-h*(0.75+((seed+i)%3)*0.16));
+      fgG.lineStyle(0);
+    }
+  }
+  var spots=[0.03,0.10,0.18,0.82,0.90,0.97];
+  for(var i=0;i<spots.length;i++){
+    var y=gy+24+((i*37)%4)*(H*0.05);
+    tuft(spots[i]*W, Math.min(y,H-4), (15+((i*53)%3)*5)*sc, i*3+1);
+  }
+  tuft(W*0.30, H-6, 20*sc, 21);
+  tuft(W*0.62, H-5, 17*sc, 25);
+  /* grass right in front of the cat's paws when it is on the ground */
+  if(S.phase!=="air"){
+    var size=catSize();
+    tuft(S.x-size*0.62, catGy+17, size*0.40, 7);
+    tuft(S.x+size*0.55, catGy+18, size*0.34, 11);
+    tuft(S.x-size*0.05, catGy+19, size*0.26, 13);
+  }
+}
+
+/* ---------- main loop (substepped physics, exact touchdown) ---------- */
+function stepAir(dt){
+  var s = H/560;
+  S.airT += dt;
+  if(S.demo && !S.demoReleased && S.airT >= 1.20){
+    /* demo script: release early, inertia carries it into the
+       1062-1098 degree success window (lands ~1079deg, dev ~1deg) */
+    S.demoReleased = true; S.rotating = false; S.pressed = false;
+    holdBtn.classList.remove("pressed");
+    setHold("▶", "示範中…", "提早放手，慣性帶入成功窗");
+    setSpeech("提早放手喵！睇住落地角度…");
+    spawnComic("提早放手！", S.x - catSize()*0.3, S.y - catSize()*1.9, 0x0284c7, 0.1, 0.95);
+  }
+  while(S.gusts.length && S.airT >= S.gusts[0]){
+    S.gusts.shift();
+    if(Math.random() < 0.62) S.wind = -S.wind * rand(0.75, 1.35);
+    else S.wind = clamp(S.wind * rand(1.5, 2.1), -3.8, 3.8);
+    S.wind = clamp(S.wind, -3.8, 3.8);
+    S.gustFlashT = 1.1; updateWindChip(true);
+    /* the gust visibly shoves the cat and strips the leaves */
+    S.vx += S.wind * 42 * s;
+    S.angVel += S.wind * 16;
+    spawnLeaves(16);
+    uiFromTo("#windChip",{scale:1.16,x:-4},{scale:1,x:0,duration:0.5,ease:"elastic.out(1,0.4)",overwrite:true});
+    beep(320, 90, 0.28, "sine", 0.07);
+    spectatorReact("surprise");
+    spawnComic("陣風推我喵！", S.x - catSize()*0.3, S.y - catSize()*1.9, 0x0284c7, 0.12, 0.95);
+    setSpeech("陣風推我喵！");
+    toast("陣風突襲！風向變咗！", 1400);
+  }
+  var prevY = S.y, prevRot = S.rot, prevX = S.x;
+  S.vy += 1650*s*dt;
+  S.y += S.vy*dt;
+  S.vx += S.wind * 26 * s * dt;          /* wind pushes the cat sideways */
+  S.vx *= Math.exp(-0.8*dt);
+  S.x += S.vx*dt;
+  S.x = clamp(S.x, W*0.12, W*0.66);
+  if(S.rotating){
+    /* tailwind (→) +11%/unit, headwind (←) -15%/unit */
+    var target = S.rotSpeed * S.spinFactor *
+      (1 + S.wind * (S.wind >= 0 ? 0.11 : 0.15));
+    S.angVel += clamp(target - S.angVel, -3600*dt, 3600*dt);
+  } else {
+    S.angVel *= Math.exp(-4.4*dt);
+    S.angVel += S.wind * 70 * dt;
+  }
+  S.rot += S.angVel*dt;
+  var milestone = Math.floor(S.rot/360);
+  if(milestone > S.comicMark && S.rot > 330){
+    S.comicMark = milestone;
+    spawnComic("+" + (milestone*360) + "° 翻轉中！",
+      S.x - catSize()*0.7, S.y - catSize()*2.05, 0xf59e0b, -0.16, 1.1);
+    starBurst(S.x, S.y - catSize()*0.85, 10, 0xf5b921);
+  }
+  if(!S.traj.length || Math.hypot(S.x-S.traj[S.traj.length-1][0], S.y-S.traj[S.traj.length-1][1]) > 26)
+    S.traj.push([S.x, S.y - catSize()*0.85]);
+  updateGauge();
+  if(S.y >= groundY() && S.vy > 0){
+    /* judge the angle at the exact touchdown instant, interpolated
+       inside this substep — the angle the player sees touching the
+       ground is the angle that gets judged */
+    var f = (S.y === prevY) ? 1 : clamp((groundY() - prevY) / (S.y - prevY), 0, 1);
+    S.rot = prevRot + (S.rot - prevRot) * f;
+    S.x = prevX + (S.x - prevX) * f;
+    S.y = groundY();
+    updateGauge();
+    land();
+  }
+}
+function frame(dt){
+  updateIdleCat();   /* real-second idle/wake timing, ignores TIME_SCALE */
+  S.time += dt;
+  if(S.shake>0) S.shake = Math.max(0, S.shake - dt*26);
+
+  if(S.gustFlashT > 0){
+    S.gustFlashT -= dt;
+    if(S.gustFlashT <= 0) updateWindChip(false);
+  }
+  if(S.demo && S.phase==="idle"){
+    /* demo shows the same flow as a player: stand first, then the
+       auto-press drops the cat into the charge crouch */
+    S.demoWait += dt;
+    if(S.demoWait >= 0.7){
+      setPhaseUI("charging");
+      holdBtn.classList.add("pressed");
+      beginChargePose();
+    }
+  }
+  if(S.phase==="charging"){
+    S.power = Math.min(100, S.power + dt*S.chargeRate);
+    var overNow = S.power - S.sweetHi;
+    if(overNow > 0) S.shake = Math.min(4, overNow*0.16);
+    updatePowerBar();
+    if(Math.random()<dt*16) spawnChargeSparkles(false);
+    if(S.demo && S.power >= 80){
+      /* demo script: charge to the sweet-zone top, jump, hold spin */
+      S.power = 80; updatePowerBar();
+      jump();
+      S.rotating = true; S.pressed = true;
+      holdBtn.classList.add("pressed");
+      setHold("▶", "示範中…", "按住翻轉，順風幫轉+29%");
+    } else if(S.power >= 100){
+      S.pressed = false; holdBtn.classList.remove("pressed");
+      toast("蓄爆咗！失控起跳！");
+      jump();
+    }
+  }
+  if(S.phase==="air"){
+    /* substep at 240Hz of game time: a dropped frame can no longer
+       jump the cat past the success angle between two checks */
+    var remaining = dt;
+    while(remaining > 0 && S.phase === "air"){
+      var step = Math.min(remaining, 1/240);
+      stepAir(step);
+      remaining -= step;
+    }
+  }
+  if(S.phase==="landing"||S.phase==="result") S.landT += dt;
+  updateCatVisual(dt);
+  updateSceneVisual(dt);
+}
+
+/* ================================================================
+   Share cards (4 tiers): sprite/Saiyan cat + courtyard, 4:5,
+   headline + aerial-somersault zhou composited on a 2D canvas.
+   ================================================================ */
+var shareCanvas = null, shareBlobPromise = null;
+/* Super Saiyan cat (keyed from the generated art, alpha WebP): hero of
+   the near-limit card. If it loads after a result is on screen,
+   rebuild that card with it. */
+var saiyanImg = null;
+(function loadSaiyan(){
+  var img = new Image();
+  img.onload = function(){
+    saiyanImg = img;
+    if(S.result && S.result.tier === "saiyan") buildShareImage();
+  };
+  img.src = "assets/saiyan-cat.webp";
+})();
+/* Share card: the game's established layout (courtyard background,
+   hero cat, title area), kept simple. Fail card has NO logo line:
+   the "對不起…" headline sits at the top as the main title, with
+   the welcome line and degrees below the cat. Success cards keep
+   the logo at the top and add the aerial-somersault zhou in huge
+   type. Every card keeps a small degrees line. No deviation,
+   points, streak or next-tier. */
+function buildShareImage(){
+  var r = S.result, w=1080, h=1350;
+  var tier = r.tier || "success";
+  var success = (tier !== "fail");
+  var cv = document.createElement("canvas"); cv.width=w; cv.height=h;
+  var c = cv.getContext("2d");
+  var font = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  var rendered = false;
+
+  if(app && HAS_PIXI){
+    try{
+      var root = new PIXI.Container();
+      var gy = h*0.80;
+      var sbg = { x:0, y:0, w:0, h:0 };
+      var sdw = w * 1.02, sdh = sdw * BG_H / BG_W;
+      sbg.w = sdw; sbg.h = sdh; sbg.x = (w - sdw) / 2;
+      sbg.y = clamp(gy - BG_GROUND_V * sdh, h - sdh, 0);
+      if(bgTex){
+        var bgS = new PIXI.Sprite(bgTex);
+        bgS.position.set(sbg.x, sbg.y);
+        bgS.scale.set(sdw / BG_W, sdh / BG_H);
+        root.addChild(bgS);
+      }
+      function sPoint(u, v){ return { x: sbg.x + u*sbg.w, y: sbg.y + v*sbg.h }; }
+      var sSpecK = clamp(sdh * 0.19, 185, 272) / SPEC_H;
+      /* shadows on the deck boards, under the spectator sprites */
+      [[GRANNY_UV[0],GRANNY_UV[1],0.72],[SHIBA_UV[0],SHIBA_UV[1],0.84]].forEach(function(d){
+        var pt=sPoint(d[0],d[1]);
+        var sh=sceneShadow(0x6b4423);
+        var sw=sSpecK*SPEC_W*d[2];
+        sh.position.set(pt.x+sSpecK*SPEC_W*0.06, pt.y+4);
+        sh.width=sw; sh.height=sw*0.15; sh.rotation=0.20; sh.alpha=0.52;
+        root.addChild(sh);
+      });
+      var grannyS=makeSpectator(); grannyS.setScaleK(sSpecK);
+      grannyS.setFrame(success ? 3 : 4, true);
+      var sgp = sPoint(GRANNY_UV[0], GRANNY_UV[1]);
+      grannyS.root.position.set(sgp.x, sgp.y); root.addChild(grannyS.root);
+      var shibaS=makeSpectator(); shibaS.setScaleK(sSpecK);
+      shibaS.setFrame(success ? 7 : 8, true);
+      var ssp = sPoint(SHIBA_UV[0], SHIBA_UV[1]);
+      shibaS.root.position.set(ssp.x, ssp.y); root.addChild(shibaS.root);
+
+      if(tier !== "saiyan"){
+       if(tier !== "fail"){
+        var arc = gfx();
+        arc.lineStyle({width:6,color:0x3d2b1a,alpha:0.45,cap:PIXI.LINE_CAP.ROUND});
+        for(var i=0;i<30;i+=2){
+          var a0=Math.PI*0.10+i*(Math.PI*1.75/30), a1=a0+0.11;
+          arc.moveTo(w*0.42+Math.cos(a0)*265, 560+Math.sin(a0)*265);
+          arc.lineTo(w*0.42+Math.cos(a1)*265, 560+Math.sin(a1)*265);
+        }
+        arc.lineStyle(0);
+        root.addChild(arc);
+       }
+        if(catFrameTex){
+         if(tier !== "fail")
+          [[-215,-80,CAT_POSE.tuck,0.16],[215,-60,CAT_POSE.spin,0.16],
+           [-160,140,CAT_POSE.lean,0.10],[170,150,CAT_POSE.preLand,0.10]]
+            .forEach(function(d){
+              var gh=makeGhostSprite(d[2]);
+              gh.position.set(w*0.42+d[0],560+d[1]);
+              gh.width=330; gh.height=330*CAT_FRAME_H/CAT_FRAME_W;
+              gh.alpha=d[3];
+              root.addChild(gh);
+            });
+          /* Fail hero is pose 19 (the sprawled dizzy pose of the
+             same in-game orange cat) for every fail, stagger
+             included. Drawn big, left of the spectators, at the
+             frame's exact 500x460 aspect — never stretched. */
+          var heroFrame = tier==="fail" ? CAT_POSE.fail : CAT_POSE.success;
+          var hero=new PIXI.Sprite(catFrameTex[heroFrame]);
+          hero.anchor.set(0.5,0.5);
+          if(tier === "fail"){
+            hero.position.set(375, 865);
+            hero.width=660; hero.height=660*CAT_FRAME_H/CAT_FRAME_W;
+            hero.rotation = 0;
+          } else {
+            hero.position.set(w*0.42, 545);
+            hero.width=560; hero.height=560*CAT_FRAME_H/CAT_FRAME_W;
+            hero.rotation = -0.05;
+          }
+          root.addChild(hero);
+        }
+      }
+      var spark = gfx();
+      var rndS=seedRand(2026);
+      var nSpark = tier==="saiyan" ? 22 : tier==="master" ? 18 : tier==="success" ? 12 : 4;
+      for(var si=0;si<nSpark;si++){
+        var sx2=70+rndS()*(w-140), sy2=260+rndS()*620, sr=7+rndS()*11, pts=[];
+        for(var sk=0;sk<10;sk++){
+          var sa=-Math.PI/2+sk*Math.PI/5, srr=sk%2?sr*0.45:sr;
+          pts.push(sx2+Math.cos(sa)*srr, sy2+Math.sin(sa)*srr);
+        }
+        fillPoly(spark,pts,tier==="fail"?0x8fb3cc:0xf5b921,0.95);
+      }
+      root.addChild(spark);
+
+      var isCanvasRenderer = app.renderer && PIXI.RENDERER_TYPE &&
+        app.renderer.type === PIXI.RENDERER_TYPE.CANVAS;
+      if(isCanvasRenderer){
+        var shareView = document.createElement("canvas");
+        shareView.width = w; shareView.height = h;
+        var shareRenderer = PIXI.autoDetectRenderer({
+          width:w, height:h, view:shareView, forceCanvas:true,
+          antialias:true, backgroundColor:0x79c9f2, resolution:1, autoDensity:false
+        });
+        shareRenderer.render(root);
+        c.drawImage(shareView,0,0,w,h);
+        shareRenderer.destroy(true);
+      } else {
+        var rt = PIXI.RenderTexture.create({width:w,height:h,resolution:1});
+        app.renderer.render(root,{renderTexture:rt});
+        var extracted = app.renderer.extract.canvas(rt);
+        c.drawImage(extracted,0,0,w,h);
+        rt.destroy(true);
+      }
+      root.destroy({children:true});
+      rendered = true;
+    }catch(e){ rendered = false; }
+  }
+  if(!rendered){
+    var skyG=c.createLinearGradient(0,0,0,h);
+    skyG.addColorStop(0,"#3aa7e8"); skyG.addColorStop(0.55,"#79c9f2");
+    skyG.addColorStop(0.82,"#bdeaff"); skyG.addColorStop(1,"#eafbd8");
+    c.fillStyle=skyG; c.fillRect(0,0,w,h);
+  }
+
+  /* tier mood + Saiyan hero */
+  if(tier === "fail"){
+    c.fillStyle="rgba(70,95,120,.12)"; c.fillRect(0,0,w,h);
+  } else if(tier === "saiyan"){
+    var navy=c.createRadialGradient(w/2,590,180,w/2,590,980);
+    navy.addColorStop(0,"rgba(255,198,26,.18)");
+    navy.addColorStop(0.55,"rgba(13,35,60,.16)");
+    navy.addColorStop(1,"rgba(13,35,60,.55)");
+    c.fillStyle=navy; c.fillRect(0,0,w,h);
+    if(saiyanImg){
+      var sw2=800, sh2=sw2*saiyanImg.height/saiyanImg.width;
+      c.save();
+      c.shadowColor="rgba(245,185,33,.95)"; c.shadowBlur=60;
+      c.drawImage(saiyanImg, w/2-sw2/2, 585-sh2/2, sw2, sh2);
+      c.restore();
+    }
+  } else if(tier === "master"){
+    var goldV=c.createRadialGradient(w/2,560,240,w/2,560,1020);
+    goldV.addColorStop(0,"rgba(255,209,102,0)");
+    goldV.addColorStop(1,"rgba(180,83,9,.30)");
+    c.fillStyle=goldV; c.fillRect(0,0,w,h);
+  }
+
+  /* bottom title area (fail: gradient starts below the cat's body
+     so the hero stays bright and recognisable) */
+  var gradTop = tier==="fail" ? h*0.78 : h*0.58;
+  var grad = c.createLinearGradient(0,gradTop,0,h);
+  grad.addColorStop(0,"rgba(61,43,26,0)"); grad.addColorStop(0.38,"rgba(61,43,26,.84)");
+  grad.addColorStop(1,"rgba(61,43,26,.97)");
+  c.fillStyle=grad; c.fillRect(0,gradTop-h*0.02,w,h-gradTop+h*0.02);
+
+  /* solid cartoon lettering, dark-brown outline only (game logo style) */
+  c.textAlign="center"; c.lineJoin="round";
+  function cardText(text,x,y,size,fill,maxW){
+    c.font="900 "+size+"px "+font;
+    var tw=c.measureText(text).width, lim=maxW||940;
+    if(tw>lim){ size=Math.floor(size*lim/tw); c.font="900 "+size+"px "+font; }
+    c.lineWidth=Math.max(7,size*0.15); c.strokeStyle="#4a2a12";
+    c.strokeText(text,x,y);
+    c.fillStyle=fill; c.fillText(text,x,y);
+    return size;
+  }
+
+  /* top title: fail card drops the logo line entirely and puts
+     the apology headline up top as the main title; success cards
+     keep the logo. */
+  if(tier === "fail"){
+    cardText("對不起，",w/2,152,98,"#ffffff");
+    cardText("其實我家的貓不會後空翻",w/2,272,92,"#dcebf7");
+    if(S.demo) cardText("示範模式・唔計分",w/2,348,46,"#ffd166");
+  } else {
+    cardText("我家的貓會後空翻",w/2,118,76,"#ff7a1a");
+    if(S.demo) cardText("示範模式・唔計分",w/2,192,46,"#ffd166");
+  }
+
+  /* tier headline (fail: welcome line below the cat) */
+  if(tier === "fail"){
+    cardText("但是還是歡迎你來我家參觀喔",w/2,1196,64,"#ffd166");
+  } else if(tier === "saiyan"){
+    cardText("超級撒亞貓覺醒！",w/2,1006,96,"#ffc61a");
+    cardText("我家的貓可以後空翻，要不要來看看",w/2,1078,46,"#fff3d6");
+  } else if(tier === "master"){
+    cardText("高手級！我家的貓可以後空翻",w/2,952,72,"#ffc61a");
+    cardText("要不要來看看",w/2,1046,76,"#ffffff");
+  } else {
+    cardText("我家的貓可以後空翻",w/2,952,82,"#ffffff");
+    cardText("要不要來看看",w/2,1046,82,"#12b5a5");
+  }
+
+  /* huge aerial-somersault zhou, success only */
+  if(tier !== "fail")
+    cardText("空中翻騰" + r.zhouText,w/2,1182,124,
+      tier==="saiyan" ? "#ffd166" : "#ffffff");
+
+  /* small degrees line, every card including fail */
+  cardText("轉咗 " + r.rot + "°",w/2,1292,54,
+    tier==="fail" ? "#cfe3f2" : "#ffe9b0");
+
+  shareCanvas = cv;
+  shareBlobPromise = new Promise(function(res){ cv.toBlob(res, "image/png"); });
+  document.getElementById("sharePreview").src = cv.toDataURL("image/png");
+}
+function roundRect(c,x,y,w,h,r){
+  c.beginPath();
+  c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+}
+var toastTimer = null;
+function toast(msg, dur){
+  var el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, Math.min((dur || 3200) / TIME_SCALE, 5200));
+}
+function downloadImage(){
+  if(!shareCanvas) return;
+  var a = document.createElement("a");
+  a.href = shareCanvas.toDataURL("image/png");
+  a.download = "我家的貓會後空翻-成績圖.png";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function copyText(){
+  var text = shareText();
+  function done(){ toast("分享文字已複製，貼去社交媒體就得！"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ toast("複製唔到，請長按文字手動複製"); }
+    ta.remove();
+  }
+}
+document.getElementById("shareBtn").addEventListener("click", function(){
+  noteUserActivity();
+  if(!shareCanvas) return;
+  var text = shareText();
+  shareBlobPromise.then(function(blob){
+    var file = null;
+    try{ file = new File([blob], "我家的貓會後空翻-成績圖.png", {type:"image/png"}); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
+      navigator.share({files:[file], title:"我家的貓會後空翻", text:text})
+        .catch(function(err){ if(err && err.name!=="AbortError"){ downloadImage(); copyText(); } });
+    } else {
+      downloadImage(); copyText();
+      toast("已下載成績圖，文字已複製 — 一齊貼去社交媒體啦！");
+    }
+  });
+});
+document.getElementById("downloadBtn").addEventListener("click", function(){
+  noteUserActivity();
+  downloadImage(); toast("成績圖已下載");
+});
+document.getElementById("copyBtn").addEventListener("click", function(){
+  noteUserActivity(); copyText();
+});
+
+/* ---------------- input ---------------- */
+function bindHold(el){
+  el.addEventListener("pointerdown", function(e){ e.preventDefault(); pressStart(); });
+  el.addEventListener("pointerup", function(e){ e.preventDefault(); pressEnd(); });
+  el.addEventListener("pointercancel", pressEnd);
+  el.addEventListener("pointerleave", function(){ if(S.pressed && S.phase==="air") pressEnd(); });
+  el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+}
+bindHold(holdBtn);
+bindHold(pixiHost);
+balanceBtn.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
+balanceBtn.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); noteUserActivity(); useBalance(); });
+window.addEventListener("keydown", function(e){
+  if(e.code === "Space"){
+    e.preventDefault();
+    if(e.repeat) return;
+    if(S.phase==="tutorial"){ startGame(); return; }
+    if(S.phase==="result"){ nextRound(); return; }
+    pressStart();
+  }
+  if(e.code === "Enter" && S.phase==="result") nextRound();
+  if(e.code === "KeyB" && !e.repeat) useBalance();
+});
+window.addEventListener("keyup", function(e){
+  if(e.code === "Space"){ e.preventDefault(); pressEnd(); }
+});
+window.addEventListener("blur", pressEnd);
+window.addEventListener("pointerup", pressEnd);
+window.addEventListener("pointercancel", pressEnd);
+
+function exitDemo(){
+  if(!S.demo) return;
+  S.demo = false;
+  if(S.demoSaved){
+    S.score = S.demoSaved.score; S.best = S.demoSaved.best;
+    S.streak = S.demoSaved.streak; S.wins = S.demoSaved.wins;
+    S.level = S.demoSaved.level;
+    S.demoSaved = null;
+  }
+  document.getElementById("demoBanner").hidden = true;
+  updateHUD();
+}
+function startDemo(){
+  if(S.demo || S.phase === "air" || S.phase === "charging" || S.phase === "waking") return;
+  noteUserActivity();
+  S.demoSaved = { score:S.score, best:S.best, streak:S.streak,
+                  wins:S.wins, level:S.level };
+  S.demo = true; S.demoReleased = false; S.demoWait = 0;
+  document.getElementById("tutorialOverlay").hidden = true;
+  document.getElementById("resultOverlay").hidden = true;
+  setupRound();   /* idle: static ready first frame, like a fresh round */
+  /* fixed demo conditions: streak-3 spin, +2.6 tailwind, no gusts */
+  S.rotSpeed = 712; S.wind = 2.6;
+  S.sweetLo = 70; S.sweetHi = 80; S.targetFlips = 3;
+  S.chargeRate = 62;
+  updatePowerBar(); updateWindChip(); updateGauge();
+  setHold("▶", "示範中…", "準備動作播一次，尾幀定住蓄力");
+  setSpeech("示範開始喵！準備動作播一次就定住尾幀蓄力…");
+  toast("示範模式：3周成功，唔計分", 2200);
+}
+function startGame(){
+  exitDemo();
+  document.getElementById("tutorialOverlay").hidden = true;
+  setupRound();
+}
+function nextRound(){
+  exitDemo();
+  var shareRow = document.querySelector(".share-row");
+  if(HAS_GSAP){ gsap.killTweensOf(shareRow); gsap.killTweensOf(".share-row > *"); }
+  shareRow.style.height=""; shareRow.style.opacity=""; shareRow.style.marginTop=""; shareRow.style.overflow="";
+  document.getElementById("resultOverlay").hidden = true;
+  setupRound();
+}
+document.getElementById("startBtn").addEventListener("click", startGame);
+document.getElementById("againBtn").addEventListener("click", nextRound);
+document.getElementById("demoBtn").addEventListener("click", startDemo);
+document.getElementById("demoStartBtn").addEventListener("click", startDemo);
+document.getElementById("helpBtn").addEventListener("click", function(){
+  if(S.demo){ toast("示範中，睇完先啦！"); return; }
+  if(S.phase==="air"||S.phase==="charging"||S.phase==="waking") return;
+  noteUserActivity();
+  document.getElementById("resultOverlay").hidden = true;
+  document.getElementById("tutorialOverlay").hidden = false;
+  S.phase = "tutorial";
+  uiFromTo("#tutorialCard",{y:34,autoAlpha:0,scale:0.95},
+    {y:0,autoAlpha:1,scale:1,duration:0.5,ease:"back.out(1.6)",overwrite:true});
+});
+document.getElementById("soundBtn").addEventListener("click", function(){
+  noteUserActivity();
+  S.sound = !S.sound;
+  this.textContent = S.sound ? "♪" : "✕";
+  this.style.opacity = S.sound ? "1" : "0.55";
+  if(S.sound) meow();
+});
+
+/* Landing self-test: boundary angles and visual/judge agreement.
+   Runs once at load; failures shout in the console. */
+(function landingSelfTest(){
+  var cases = [
+    [342,1,"good",18],[378,1,"good",18],[341,1,"stagger",19],[379,1,"stagger",19],
+    [360,1,"perfect",0],[720,2,"perfect",0],[702,2,"good",18],[738,2,"good",18],
+    [1062,3,"good",18],[1098,3,"good",18],[1099,3,"stagger",19],[1080,3,"perfect",0],
+    [10,1,"fall",10],[500,1,"fall",140]
+  ];
+  cases.forEach(function(c){
+    var j = judgeLanding(c[0], c[1]);
+    if(j.kind !== c[2] || Math.round(j.dev) !== c[3])
+      console.error("landing judge mismatch", c, j);
+  });
+  if(cardTier("good",1062) !== "saiyan" || cardTier("stagger",1099) !== "fail")
+    console.error("tier mismatch");
+  var lv = landingVisual("stagger", 19, 0, 0);
+  if(lv.frame !== CAT_POSE.preLand || lv.rotDeg !== -19) console.error("stagger visual", lv);
+  lv = landingVisual("good", 18, 0, 0);
+  if(lv.frame !== CAT_POSE.success || lv.rotDeg !== -18) console.error("success visual", lv);
+  lv = landingVisual("good", -18, 1, 0);
+  if(lv.frame !== CAT_POSE.success || lv.rotDeg !== 0) console.error("settled visual", lv);
+  [0,19,35,100,175,255,310,342,350].forEach(function(norm){
+    var fr = airFrameFor(norm, 300, 1, 720 + norm);
+    var d = ((norm - CAT_NOMINAL[fr] + 540) % 360) - 180;
+    var visual = ((CAT_NOMINAL[fr] + d) % 360 + 360) % 360;
+    if(Math.abs(visual - norm) > 0.001)
+      console.error("air visual angle mismatch", norm, fr, visual);
+  });
+  /* v7.23 forge atlas: every animation step maps to a registered
+     pose, charge starts on the ready pose and holds the crouch,
+     lick ends on the happy sit, sleep peaks belly-up, stretch
+     peaks on the yawn and lands back on the crouch. */
+  if(CAT_ANIM.charge.frames[0] !== CAT_POSE.ready ||
+     CAT_ANIM.charge.frames[9] !== CAT_POSE.crouch ||
+     CAT_ANIM.lick.frames[8] !== 5 || CAT_ANIM.sleep.frames[9] !== 9 ||
+     CAT_ANIM.stretch.frames[5] !== 10 ||
+     CAT_ANIM.stretch.frames[9] !== CAT_POSE.crouch ||
+     ["charge","lick","sleep","stretch"].some(function(g){
+       return CAT_ANIM[g].frames.length !== 10 ||
+              CAT_ANIM[g].frames.some(function(f){ return f < 0 || f >= CAT_POSE_COUNT; });
+     }))
+    console.error("forge atlas pose map mismatch");
+  /* v7.19 variable frame timing: stretch 140ms transitions with
+     the peak yawn frame (index 5) held 500ms, total WAKE_MS;
+     lick happy frame (index 8) held 800ms; sleep ping-pongs
+     0..9..1 at 260ms; ready hops average ~100ms; cross-fade only
+     on sleep/stretch; every frame has a pivot offset. */
+  var stPeak = animStateAt("stretch", 140*5 + 250);
+  var stEnd = animStateAt("stretch", WAKE_MS);
+  var lickHappy = animStateAt("lick", 130*8 + 400);
+  var sleepFwd = animStateAt("sleep", 260*9 + 10);
+  var sleepBack = animStateAt("sleep", 260*10 + 10);
+  var sleepWrap = animStateAt("sleep", 260*18 + 10);
+  var chargeCycle = animStateAt("charge", 0).cycleMs;
+  /* v7.20 idle: static first frame; one-shot flourish durations;
+     random gap stays inside 5-12s */
+  if(animStateAt("charge", 0).index !== 0 ||
+     CAT_ANIM.charge.mode !== "once" || CHARGE_ANIM_MS !== 980 ||
+     animStateAt("charge", CHARGE_ANIM_MS).index !== 9 ||
+     animStateAt("charge", CHARGE_ANIM_MS + 5000).index !== 9 ||
+     idleAnimDurationMs("charge") !== 980 ||
+     idleAnimDurationMs("lick") !== 1970 ||
+     IDLE_ANIM_MIN_MS !== 5000 || IDLE_ANIM_MAX_MS !== 12000 ||
+     IDLE_SLEEP_SEC !== 60)
+    console.error("idle flourish mismatch");
+  if(WAKE_MS !== 1840 || stPeak.index !== 5 || stPeak.delayMs !== 500 ||
+     stEnd.index !== 9 || lickHappy.index !== 8 || lickHappy.delayMs !== 800 ||
+     sleepFwd.index !== 9 || sleepBack.index !== 8 || sleepWrap.index !== 0 ||
+     chargeCycle !== 980 ||
+     CAT_ANIM.sleep.fadeMs !== 55 || CAT_ANIM.stretch.fadeMs !== 55 ||
+     CAT_ANIM.charge.fadeMs !== 0 || CAT_ANIM.lick.fadeMs !== 0 ||
+     ["charge","lick","sleep","stretch"].some(function(g){
+       return CAT_ANIM[g].delays.length !== 10 ||
+              CAT_ANIM[g].squashY.length !== 10 ||
+              CAT_ANIM_PIVOT[g].length !== 10;
+     }))
+    console.error("anim timing mismatch");
+  window.__catTest = { judgeLanding:judgeLanding, landingVisual:landingVisual,
+                       airFrameFor:airFrameFor, formatZhou:formatZhou, state:S,
+                       getCatFrame:function(){ return cat ? cat.frame : null; },
+                       pose:pose, animStateAt:animStateAt, CAT_ANIM:CAT_ANIM,
+                       CAT_ANIM_PIVOT:CAT_ANIM_PIVOT, CAT_POSE:CAT_POSE,
+                       SPEC_ANIM:SPEC_ANIM,
+                       pressStart:pressStart, pressEnd:pressEnd,
+                       getIdleState:function(){
+                         return { mode:idleCat.mode, phase:S.phase,
+                                  elapsed:idleCat.elapsed,
+                                  playGroup:idleCat.playGroup,
+                                  nextPlayInMs:idleCat.nextPlayAt
+                                    ? Math.round(idleCat.nextPlayAt - performance.now())
+                                    : null,
+                                  frame:cat ? cat.frame : null,
+                                  anim:cat ? cat.animGroup : null,
+                                  animIdx:cat ? cat.animIdx : null,
+                                  animPos:cat ? cat.animPos : null,
+                                  chargeAnimMs:idleCat.chargeAnimMs,
+                                  power:S.power, pressed:S.pressed };
+                       },
+                       playIdleAnim:function(group){
+                         if(S.phase !== "idle" || idleCat.mode === "sleep")
+                           return null;
+                         startIdleAnim(group === "lick" ? "lick" : "charge",
+                                       performance.now());
+                         updateCatVisual(0);
+                         return this.getIdleState();
+                       },
+                       setIdleElapsed:function(sec){
+                         if(S.phase !== "idle") return null;
+                         idleCat.since = performance.now() - sec*1000;
+                         updateIdleCat(); updateCatVisual(0);
+                         return this.getIdleState();
+                       } };
+})();
+
+/* ---------------- init ---------------- */
+var resizeTimer = null;
+window.addEventListener("resize", function(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(resize, 90);
+});
+var pixiOK = initPixi();
+resize();
+S.x = W*0.36; S.y = groundY();
+document.getElementById("tutorialOverlay").hidden = true;
+setupRound();
+updateHUD();
+if(pixiOK && app){
+  var perfWarm = 0, perfFrames = 0, perfTime = 0;
+  app.ticker.add(function(){
+    /* Keep the high-DPR backing store, but if this device cannot hold
+       ~38fps (e.g. software rendering), step resolution down toward
+       1.5 so motion stays smooth instead of choppy. Fast phones stay
+       at full devicePixelRatio. */
+    if(perfWarm < 90){ perfWarm++; }
+    else {
+      perfFrames++; perfTime += app.ticker.deltaMS;
+      if(perfFrames >= 60){
+        var avgMs = perfTime / perfFrames;
+        perfFrames = 0; perfTime = 0;
+        if(avgMs > 26 && DPR > 1.5){
+          DPR = Math.max(1.5, DPR - 0.5);
+          app.renderer.resolution = DPR;
+          app.renderer.resize(W, H);
+        }
+      }
+    }
+    frame(Math.min(app.ticker.deltaMS/1000, 0.066) * TIME_SCALE);
+  });
+} else {
+  var lastT = performance.now();
+  (function fallbackLoop(now){
+    requestAnimationFrame(fallbackLoop);
+    var dt = Math.min((now-lastT)/1000, 0.066) * TIME_SCALE; lastT = now;
+    try { frame(dt); } catch(e){ if(window.console) console.error(e); }
+  })(lastT);
+}
+})();
+</script>
+</body>
+</html>
