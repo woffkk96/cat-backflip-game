@@ -622,8 +622,7 @@ var camY = 0;   /* vertical camera follow so the big sprite cat stays in frame a
       scaleX compensates) interpolated with ease-in-out across
       each frame's own delay, synced to breathing / crouching /
       stretching; landing hops use the same subtle range. A
-      55ms opacity cross-fade blends frame changes ONLY in the
-      slow sleep and stretch animations. */
+      55ms opacity cross-fade blends frame changes. */
 var IDLE_SLEEP_SEC = 60;
 var IDLE_ANIM_MIN_MS = 5000, IDLE_ANIM_MAX_MS = 12000;  /* random flourish gap */
 var CAT_ANIM = {
@@ -631,12 +630,12 @@ var CAT_ANIM = {
      mode "once": animStateAt clamps past the end, so charging (and
      the idle flourish) can never wrap back to frame 1 — the last
      frame is held until release. */
-  charge:  { mode:"once",     fadeMs:0,
+  charge:  { mode:"once",     fadeMs:55,
              frames:[0,1,2,1,0,2,1,0,2,1],
              delays:[150,90,80,90,80,90,80,90,80,150],
              squashY:[0.960,1.005,1.025,0.995,1.025,0.995,1.025,0.995,1.005,0.960] },
   /* 130ms licking motion, final happy frame (9) held 800ms */
-  lick:    { mode:"loop",     fadeMs:0,
+  lick:    { mode:"loop",     fadeMs:55,
              frames:[3,4,3,4,3,4,3,4,5,6],
              delays:[130,130,130,130,130,130,130,130,800,130],
              squashY:[1.000,0.995,1.005,0.995,1.005,0.995,1.005,1.015,1.020,1.000] },
@@ -696,6 +695,18 @@ function animStateAt(group, ms){
     }
     acc += d;
   }
+}
+/* Limit visual clock catch-up per render without changing gameplay clocks. */
+function visualAnimState(clock, group, ms){
+  if(clock.clockGroup !== group){
+    clock.clockGroup = group;
+    clock.clockMs = Math.min(ms, 50);
+  } else if(ms < clock.clockMs){
+    clock.clockMs = ms;
+  } else {
+    clock.clockMs += Math.min(ms - clock.clockMs, 50);
+  }
+  return animStateAt(group, clock.clockMs);
 }
 /* Squash for the current instant: ease-in-out interpolation between
    this frame's squashY key and the next frame's, across this
@@ -1489,15 +1500,35 @@ function loadSpectatorSprites(){
 }
 function makeSpectator(){
   var root = new PIXI.Container();
+  var fadeSprite = new PIXI.Sprite(PIXI.Texture.EMPTY);
+  fadeSprite.tint = 0xfff0dd;
+  fadeSprite.anchor.set(0.5, 0.9886);
+  fadeSprite.visible = false;
+  root.addChild(fadeSprite);
   var sprite = new PIXI.Sprite(PIXI.Texture.EMPTY);
   sprite.tint = 0xfff0dd;           /* warm scene light, kills white fringe */
   sprite.anchor.set(0.5, 0.9886);   /* feet baseline */
   root.addChild(sprite);
-  var obj = { root:root, sprite:sprite, frame:0, baseY:0, scaleK:0.2,
+  var obj = { root:root, sprite:sprite, frame:0, baseY:0, scaleK:0.2, fadeMs:0,
     setFrame:function(n, force){
       if(obj.frame === n && !force) return;
       obj.frame = n;
-      if(specFrameTex && specFrameTex[n]) sprite.texture = specFrameTex[n];
+      if(specFrameTex && specFrameTex[n]){
+        if(!force && sprite.texture.baseTexture.source){
+          fadeSprite.texture = sprite.texture;
+          fadeSprite.visible = true; obj.fadeMs = 0; sprite.alpha = 0;
+        } else {
+          fadeSprite.visible = false; sprite.alpha = 1;
+        }
+        sprite.texture = specFrameTex[n];
+      }
+    },
+    updateFade:function(ms){
+      if(!fadeSprite.visible) return;
+      obj.fadeMs += ms;
+      sprite.alpha = easeInOutCubic(obj.fadeMs / 55);
+      fadeSprite.scale.set(sprite.scale.x, sprite.scale.y);
+      if(obj.fadeMs >= 55){ fadeSprite.visible = false; sprite.alpha = 1; }
     },
     setScaleK:function(k){ obj.scaleK = k; sprite.scale.set(k, k); } };
   return obj;
@@ -1761,50 +1792,51 @@ function makeSpriteCat(){
   root.addChild(sprite);
   var obj = { root:root, sprite:sprite, fadeSprite:fadeSprite, frame:0,
     animGroup:null, animIdx:-1, animPos:0, animState:null,
-    pivotDx:0, pivotDy:0, fadeGroup:null, fadeIdx:-1,
-    fadePivotDx:0, fadePivotDy:0,
-    setFrame:function(n, force){
-      if(obj.frame === n && !obj.animGroup && !force) return;
-      obj.frame = n; obj.animGroup = null; obj.animIdx = -1;
-      obj.animState = null; obj.pivotDx = 0; obj.pivotDy = 0;
-      fadeSprite.visible = false; sprite.alpha = 1;
-      sprite.position.set(0, 0);
-      if(catFrameTex && catFrameTex[n]) sprite.texture = catFrameTex[n];
+    pivotDx:0, pivotDy:0, fadePivotDx:0, fadePivotDy:0,
+    fadeMs:0, fadeRotation:0, airMode:false, clockGroup:null, clockMs:0,
+    changeTexture:function(n, force){
+      var tex = catFrameTex && catFrameTex[n];
+      if(!tex || (!force && sprite.texture === tex && !obj.airMode)) return;
+      if(!force && sprite.texture.baseTexture.source){
+        fadeSprite.texture = sprite.texture;
+        obj.fadePivotDx = obj.pivotDx; obj.fadePivotDy = obj.pivotDy;
+        obj.fadeRotation = root.rotation + sprite.rotation;
+        obj.fadeMs = 0; fadeSprite.visible = true; sprite.alpha = 0;
+      } else {
+        fadeSprite.visible = false; sprite.alpha = 1;
+      }
+      sprite.texture = tex;
+      sprite.rotation = 0;
     },
-    /* state comes from animStateAt(): variable per-frame delays,
-       ping-pong for sleep, once for stretch. On a frame change in
-       a fadeMs animation (sleep/stretch only) the outgoing frame
-       is kept underneath and the incoming frame blends in over
-       fadeMs of real time; charge/lick hard-cut as before. */
+    setFrame:function(n, force){
+      if(obj.frame === n && !obj.animGroup && !obj.airMode && !force) return;
+      obj.changeTexture(n, force);
+      obj.frame = n; obj.animGroup = null; obj.animIdx = -1;
+      obj.airMode = false; obj.clockGroup = null;
+      obj.animState = null; obj.pivotDx = 0; obj.pivotDy = 0;
+      sprite.position.set(0, 0);
+    },
     setAnim:function(group, state){
       var def = CAT_ANIM[group];
       obj.animPos = state.pos; obj.animState = state;
-      if(obj.animGroup !== group || obj.animIdx !== state.index){
-        var canFade = def.fadeMs > 0 && obj.animGroup &&
-                      sprite.texture && sprite.texture.baseTexture &&
-                      sprite.texture.baseTexture.source;
-        if(canFade){
-          fadeSprite.texture = sprite.texture;
-          obj.fadeGroup = obj.animGroup; obj.fadeIdx = obj.animIdx;
-          obj.fadePivotDx = obj.pivotDx; obj.fadePivotDy = obj.pivotDy;
-          fadeSprite.visible = true; fadeSprite.alpha = 1;
-        } else {
-          fadeSprite.visible = false; obj.fadeGroup = null; obj.fadeIdx = -1;
-        }
+      if(obj.animGroup !== group || obj.animIdx !== state.index || obj.airMode){
+        obj.changeTexture(def.frames[state.index], false);
+        obj.airMode = false;
         obj.animGroup = group; obj.animIdx = state.index;
+        obj.frame = def.frames[state.index];
         var piv = CAT_ANIM_PIVOT[group][state.index];
         obj.pivotDx = piv[0]; obj.pivotDy = piv[1];
-        var tex = catFrameTex && catFrameTex[def.frames[state.index]];
-        if(tex) sprite.texture = tex;
       }
+    },
+    updateFade:function(ms){
       if(fadeSprite.visible){
-        var fp = clamp(state.elapsedMs / def.fadeMs, 0, 1);
+        obj.fadeMs += ms;
+        var fp = clamp(obj.fadeMs / 55, 0, 1);
         sprite.alpha = easeInOutCubic(fp);
         if(fp >= 1){
           fadeSprite.visible = false; sprite.alpha = 1;
-          obj.fadeGroup = null; obj.fadeIdx = -1;
         }
-      } else sprite.alpha = 1;
+      }
     } };
   return obj;
 }
@@ -1993,6 +2025,18 @@ function airFrameFor(norm, vy, airT, rot){
   if(norm < 282) return CAT_POSE.spin;
   return CAT_POSE.preLand;
 }
+function airBlendFor(rot){
+  var norm = rot < 0 ? 0 : rot % 360;
+  var poses = [CAT_POSE.jump, CAT_POSE.lean, CAT_POSE.tuck,
+               CAT_POSE.inverted, CAT_POSE.spin, CAT_POSE.preLand, CAT_POSE.lean];
+  var angles = [0, 35, 100, 175, 255, 310, 395];
+  if(rot >= 360 && norm < 35) norm += 360;
+  for(var i=0;i<angles.length-1;i++){
+    if(norm < angles[i+1])
+      return { from:poses[i], to:poses[i+1],
+               mix:(norm - angles[i]) / (angles[i+1] - angles[i]) };
+  }
+}
 /* Landing pose from the judged kind + signed deviation:
    success = pose 18 standing, starting at the exact judged tilt
    and settling upright; stagger = pose 17 held at the judged tilt
@@ -2021,13 +2065,17 @@ function updateCatVisual(dt){
   function residual(nom){ var d = ((norm - nom + 540) % 360) - 180; return -d; }
   /* dt is game time (0.5x); animation clocks run in real ms */
   var realMs = (dt / TIME_SCALE) * 1000;
+  if(!cat.airBlend) cat.updateFade(realMs);
+  if(phase !== "air" && cat.airBlend){
+    cat.fadeSprite.visible = false; cat.airBlend = false;
+  }
 
   if(phase==="waking"){
     /* lazy stretch + yawn: 140ms transitions, peak yawn held
        500ms, 55ms cross-fade between frames, feet planted; the
        last frame morphs the loaf back into the charge crouch */
     animGroup = "stretch";
-    animState = animStateAt("stretch",
+    animState = visualAnimState(cat, "stretch",
       Math.max(0, performance.now() - idleCat.wakeStart));
     var stretchSq = animSquash(animState);
     squashX = stretchSq.x; squashY = stretchSq.y;
@@ -2042,7 +2090,7 @@ function updateCatVisual(dt){
       var playMs = clamp((performance.now() - idleCat.playStart) *
                            (REDUCED ? 0.5 : 1),
                          0, idleAnimDurationMs(animGroup) - 0.001);
-      animState = animStateAt(animGroup, playMs);
+      animState = visualAnimState(cat, animGroup, playMs);
       var playSq = animSquash(animState);
       squashX = playSq.x; squashY = playSq.y;
     } else if(phase==="idle" && idleCat.mode === "sleep"){
@@ -2050,7 +2098,7 @@ function updateCatVisual(dt){
          squash synced to the same clock, 55ms cross-fade */
       animGroup = "sleep";
       var stMs = Math.max(0, idleCat.elapsed - IDLE_SLEEP_SEC) * 1000;
-      animState = animStateAt("sleep", REDUCED ? stMs * 0.5 : stMs);
+      animState = visualAnimState(cat, "sleep", REDUCED ? stMs * 0.5 : stMs);
       var sleepSq = animSquash(animState);
       squashX = sleepSq.x; squashY = sleepSq.y;
     } else {
@@ -2061,7 +2109,7 @@ function updateCatVisual(dt){
          pat-pat wiggle from this frame and presses the cat down. */
       animGroup = "charge";
       idleCat.chargeAnimMs = 0;
-      animState = animStateAt("charge", 0);
+      animState = visualAnimState(cat, "charge", 0);
       var readySq = animSquash(animState);
       squashX = readySq.x; squashY = readySq.y;
     }
@@ -2082,7 +2130,7 @@ function updateCatVisual(dt){
     var rate = (1 + 0.5*c + (inSweetC ? 0.08 : 0)) * (REDUCED ? 0.5 : 1);
     idleCat.chargeAnimMs = Math.min(CHARGE_ANIM_MS,
                                     idleCat.chargeAnimMs + realMs * rate);
-    animState = animStateAt("charge", idleCat.chargeAnimMs);
+    animState = visualAnimState(cat, "charge", idleCat.chargeAnimMs);
     var chargeSq = animSquash(animState);
     var pressY = 1.0 - 0.06*c + pose.sweetPop*0.04
                + (inSweetC && !REDUCED ? Math.sin(t*10)*0.010 : 0);
@@ -2116,7 +2164,29 @@ function updateCatVisual(dt){
     squashX = 1 + pose.landSquash*0.07 - pose.proud*0.01;
   }
   if(animGroup) cat.setAnim(animGroup, animState);
-  else cat.setFrame(frame);
+  else if(phase === "air"){
+    var airBlend = airBlendFor(S.rot);
+    if(!cat.airMode){
+      cat.setFrame(airBlend.from);
+      cat.airMode = true;
+    }
+    if(!cat.airBlend)
+      cat.sprite.rotation = (residual(CAT_NOMINAL[airBlend.from]) - rotDeg) * Math.PI/180;
+    if((!cat.fadeSprite.visible || cat.airBlend) && catFrameTex &&
+       catFrameTex[airBlend.from] && catFrameTex[airBlend.to]){
+      cat.frame = frame;
+      cat.fadeSprite.texture = catFrameTex[airBlend.from];
+      cat.sprite.texture = catFrameTex[airBlend.to];
+      cat.fadeSprite.visible = true;
+      cat.fadePivotDx = 0; cat.fadePivotDy = 0;
+      cat.fadeSprite.rotation = (residual(CAT_NOMINAL[airBlend.from]) - rotDeg) * Math.PI/180;
+      cat.sprite.rotation = (residual(CAT_NOMINAL[airBlend.to]) - rotDeg) * Math.PI/180;
+      cat.sprite.alpha = easeInOutCubic(airBlend.mix);
+      cat.airBlend = true;
+    }
+  } else {
+    cat.setFrame(frame);
+  }
 
   var k = (size*2.55) / CAT_FRAME_W;              /* big, clear cat */
   /* one atlas, one frame size for idle and air poses alike:
@@ -2127,12 +2197,12 @@ function updateCatVisual(dt){
      measured offset (scaled with squash, so the bbox centre stays
      on the pivot even while squashing). The outgoing cross-fade
      frame keeps its own offset underneath. */
-  if(animGroup){
-    cat.sprite.position.set(cat.pivotDx*ks*squashX, cat.pivotDy*ks*squashY);
-    cat.fadeSprite.scale.set(ks*squashX, ks*squashY);
-    cat.fadeSprite.position.set(cat.fadePivotDx*ks*squashX,
-                                cat.fadePivotDy*ks*squashY);
-  }
+  cat.sprite.position.set(cat.pivotDx*ks*squashX, cat.pivotDy*ks*squashY);
+  cat.fadeSprite.scale.set(ks*squashX, ks*squashY);
+  cat.fadeSprite.position.set(cat.fadePivotDx*ks*squashX,
+                              cat.fadePivotDy*ks*squashY);
+  if(cat.fadeSprite.visible && !cat.airBlend)
+    cat.fadeSprite.rotation = cat.fadeRotation - rotDeg * Math.PI/180;
 
   var trembleX=0, trembleY=0;
   if(phase==="charging" && S.power>S.sweetHi && !REDUCED){
@@ -2298,6 +2368,8 @@ function updateSceneVisual(dt){
     }
     if(spec.state === "cheer" && !REDUCED && Math.random() < dt*5)
       starBurst(granny.root.position.x-20, granny.baseY-granny.scaleK*SPEC_H*0.82, 1, 0xff8fab);
+    granny.updateFade(dt / TIME_SCALE * 1000);
+    shiba.updateFade(dt / TIME_SCALE * 1000);
   }
   /* spectator shadows live on the engawa boards: position fixed at
      each standing spot (never following the sprite's hop, sway or
@@ -3005,8 +3077,8 @@ document.getElementById("soundBtn").addEventListener("click", function(){
   /* v7.19 variable frame timing: stretch 140ms transitions with
      the peak yawn frame (index 5) held 500ms, total WAKE_MS;
      lick happy frame (index 8) held 800ms; sleep ping-pongs
-     0..9..1 at 260ms; ready hops average ~100ms; cross-fade only
-     on sleep/stretch; every frame has a pivot offset. */
+     0..9..1 at 260ms; ready hops average ~100ms; every animation
+     cross-fades and every frame has a pivot offset. */
   var stPeak = animStateAt("stretch", 140*5 + 250);
   var stEnd = animStateAt("stretch", WAKE_MS);
   var lickHappy = animStateAt("lick", 130*8 + 400);
@@ -3030,13 +3102,38 @@ document.getElementById("soundBtn").addEventListener("click", function(){
      sleepFwd.index !== 9 || sleepBack.index !== 8 || sleepWrap.index !== 0 ||
      chargeCycle !== 980 ||
      CAT_ANIM.sleep.fadeMs !== 55 || CAT_ANIM.stretch.fadeMs !== 55 ||
-     CAT_ANIM.charge.fadeMs !== 0 || CAT_ANIM.lick.fadeMs !== 0 ||
+     CAT_ANIM.charge.fadeMs !== 55 || CAT_ANIM.lick.fadeMs !== 55 ||
      ["charge","lick","sleep","stretch"].some(function(g){
        return CAT_ANIM[g].delays.length !== 10 ||
               CAT_ANIM[g].squashY.length !== 10 ||
               CAT_ANIM_PIVOT[g].length !== 10;
      }))
     console.error("anim timing mismatch");
+  [-15, 0, 17.5, 35, 100, 175, 255, 310, 359.999, 360, 395, 720].forEach(function(angle){
+    var blend = airBlendFor(angle);
+    if(!blend || blend.mix < 0 || blend.mix > 1)
+      console.error("air blend mismatch", angle, blend);
+  });
+  var beforeWrap = airBlendFor(359.999), afterWrap = airBlendFor(360);
+  if(beforeWrap.from !== afterWrap.from || beforeWrap.to !== afterWrap.to ||
+     Math.abs(beforeWrap.mix - afterWrap.mix) > 0.001)
+    console.error("air blend wrap mismatch", beforeWrap, afterWrap);
+  if(airBlendFor(-15).from !== CAT_POSE.jump || airBlendFor(-15).mix !== 0)
+    console.error("negative air angle mismatch");
+  [35, 100, 175, 255, 310, 395, 720 + 35].forEach(function(angle){
+    var before = airBlendFor(angle - 0.001), after = airBlendFor(angle);
+    if(before.to !== after.from || before.mix < 0.999 || after.mix !== 0)
+      console.error("air pose boundary mismatch", angle, before, after);
+  });
+  var clock = {};
+  visualAnimState(clock, "charge", 0);
+  var dropped = visualAnimState(clock, "charge", 500);
+  if(clock.clockMs !== 50 || dropped.index !== 0 ||
+     visualAnimState(clock, "charge", 500).index !== 0 ||
+     visualAnimState(clock, "charge", 500).index !== 1)
+    console.error("visual clock catch-up mismatch", clock);
+  if(visualAnimState(clock, "charge", 0).index !== 0 || clock.clockMs !== 0)
+    console.error("visual clock reset mismatch", clock);
   window.__catTest = { judgeLanding:judgeLanding, landingVisual:landingVisual,
                        airFrameFor:airFrameFor, formatZhou:formatZhou, state:S,
                        getCatFrame:function(){ return cat ? cat.frame : null; },
