@@ -11,6 +11,11 @@
 <link rel="preload" as="image" href="assets/courtyard-bg.webp">
 <link rel="preload" as="image" href="assets/saiyan-cat.webp">
 <style>
+  @font-face{
+    font-family:"Noto Sans TC";
+    src:url("assets/NotoSansTC-subset.woff2") format("woff2");
+    font-style:normal;font-weight:500 900;font-display:swap;
+  }
   :root{
     color-scheme: light dark;
     --bg:#7ecbf2; --bg2:#dff3c8; --panel:#fffdf4; --panel2:#fff3d6;
@@ -2577,6 +2582,11 @@ function frame(dt){
    headline + aerial-somersault zhou composited on a 2D canvas.
    ================================================================ */
 var shareCanvas = null, shareBlobPromise = null;
+if(document.fonts && document.fonts.load){
+  document.fonts.load('900 16px "Noto Sans TC"').then(function(){
+    if(S.result) buildShareImage();
+  }).catch(function(){});
+}
 /* Super Saiyan cat (keyed from the generated art, alpha WebP): hero of
    the near-limit card. If it loads after a result is on screen,
    rebuild that card with it. */
