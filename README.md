@@ -7,6 +7,7 @@
 - 9:16 直版手機優先，桌面置中
 - 全程 0.5 倍速；判定偏差 ≤18° 成功、≤6° 完美；成功上限約 1098°/3.05 周
 - 分享卡四級：失敗 / 1周 / 2周高手 / 3周超級撒亞貓
+- 字型：本地 Noto Sans TC 可變字重子集（500–900），涵蓋 `index.html` 用字及 Big5 常用字第一級；字型來源為 [Google Fonts](https://github.com/google/fonts/tree/main/ofl/notosanstc)，授權見 `assets/NotoSansTC-OFL.txt`。新增文字時應檢查字型覆蓋並按需要更新子集。
 
 ## 分工
 - **Code 維護：GitHub Copilot**（見 `AGENTS.md`）
