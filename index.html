@@ -627,11 +627,11 @@ var camY = 0;   /* vertical camera follow so the big sprite cat stays in frame a
 var IDLE_SLEEP_SEC = 60;
 var IDLE_ANIM_MIN_MS = 5000, IDLE_ANIM_MAX_MS = 12000;  /* random flourish gap */
 var CAT_ANIM = {
-  charge:  { mode:"once",     fadeMs:55,
+  charge:  { mode:"once",     fadeMs:45,
              frames:[0,1,2,3,4,2,3,4,2],
              delays:[120,90,100,90,100,90,90,100,200],
              squashY:[0.960,1.005,1.025,0.995,1.025,0.995,1.025,1.005,0.960] },
-  lick:    { mode:"once",     fadeMs:55,
+  lick:    { mode:"once",     fadeMs:45,
              frames:[5,6,7,8,7,6,7,8,9,10,11,5],
              delays:[120,110,100,110,100,110,100,110,120,800,130,120],
              squashY:[1,1,0.995,1.005,0.995,1.005,0.995,1.005,1.015,1.020,1,1] },
@@ -641,7 +641,7 @@ var CAT_ANIM = {
              frames:[13,14,13,14,15,16,17],
              delays:[700,700,700,700,700,700,700],
              squashY:[0.985,0.990,0.998,1.008,1.018,1.030,1.035] },
-  stretch: { mode:"once",     fadeMs:25,
+  stretch: { mode:"once",     fadeMs:40,
              frames:[13,14,18,19,20,21,22,2],
              delays:[110,110,140,500,160,220,160,180],
              squashY:[1,0.985,0.980,1.035,1.020,0.990,0.970,0.960] }
@@ -1319,6 +1319,7 @@ var motes = [], windLines = [];
 var shiba = null, granny = null, comics = [];
 var spec = { state:"idle", t:0 };
 var particles = [], ghosts = [], rings = [], speedLines = [];
+var ghostClock = 0;
 var PARTICLE_CAP = 220;
 
 function gfx(){ return new PIXI.Graphics(); }
@@ -1515,9 +1516,9 @@ function makeSpectator(){
     updateFade:function(ms){
       if(!fadeSprite.visible) return;
       obj.fadeMs += ms;
-      sprite.alpha = easeInOutCubic(obj.fadeMs / 55);
+      sprite.alpha = easeInOutCubic(obj.fadeMs / 45);
       fadeSprite.scale.set(sprite.scale.x, sprite.scale.y);
-      if(obj.fadeMs >= 55){ fadeSprite.visible = false; sprite.alpha = 1; }
+      if(obj.fadeMs >= 45){ fadeSprite.visible = false; sprite.alpha = 1; }
     },
     setScaleK:function(k){ obj.scaleK = k; sprite.scale.set(k, k); } };
   return obj;
@@ -1776,7 +1777,7 @@ function makeSpriteCat(){
   var obj = { root:root, sprite:sprite, fadeSprite:fadeSprite, frame:0,
     animGroup:null, animIdx:-1, animPos:0, animState:null,
     pivotDx:0, pivotDy:0, fadePivotDx:0, fadePivotDy:0,
-    fadeMs:0, fadeDuration:55, fadeRotation:0, airMode:false, clockGroup:null, clockMs:0,
+    fadeMs:0, fadeDuration:45, fadeRotation:0, airMode:false, clockGroup:null, clockMs:0,
     changeTexture:function(n, force){
       var tex = catFrameTex && catFrameTex[n];
       if(!tex || (!force && sprite.texture === tex && !obj.airMode)) return;
@@ -1793,7 +1794,7 @@ function makeSpriteCat(){
     },
     setFrame:function(n, force){
       if(obj.frame === n && !obj.animGroup && !obj.airMode && !force) return;
-      obj.fadeDuration = 55;
+      obj.fadeDuration = 45;
       obj.changeTexture(n, force);
       obj.frame = n; obj.animGroup = null; obj.animIdx = -1;
       obj.airMode = false; obj.clockGroup = null;
@@ -1834,6 +1835,10 @@ function makeGhostSprite(frame){
 function clearGhosts(){
   ghosts.forEach(function(gh){ if(gh.node.parent) gh.node.parent.removeChild(gh.node); gh.node.destroy({children:true}); });
   ghosts = [];
+  ghostClock = 0;
+}
+function ghostAlpha(index, count){
+  return 0.25 - (count - 1 - index) * 0.085;
 }
 
 /* ---------- particles / fx ---------- */
@@ -2259,19 +2264,26 @@ function updateCatVisual(dt){
     swoosh.lineStyle(0);
     if(Math.abs(S.rot-S.trailMark)>36){
       S.trailMark=S.rot;
-      if(ghosts.length<8 && catFrameTex){
-        var gh=makeGhostSprite(frame);
-        gh.position.set(cat.root.position.x, cat.root.position.y);
-        gh.rotation=cat.root.rotation;
-        gh.scale.set(k);
-        gh.alpha=0.18;
-        L.trail.addChild(gh);
-        ghosts.push({node:gh,t:0,life:0.42});
-      }
       /* sparkle at the tail tip */
       var ta=a0+2.4;
       burst(S.x+Math.cos(ta)*size*0.95,(S.y-size*0.85)+Math.sin(ta)*size*0.95,
             2,0xffd9a0,55,{lift:0,grav:60});
+    }
+  }
+  if(phase==="air" && !REDUCED && catFrameTex && catFrameTex[frame]){
+    ghostClock += dt;
+    if(!ghosts.length || ghostClock >= 0.03){
+      ghostClock %= 0.03;
+      if(ghosts.length >= 3){
+        var oldGhost = ghosts.shift();
+        oldGhost.node.destroy();
+      }
+      var gh=makeGhostSprite(frame);
+      gh.position.set(cat.root.position.x, cat.root.position.y);
+      gh.rotation=cat.root.rotation;
+      gh.scale.set(ks*squashX, ks*squashY);
+      L.trail.addChild(gh);
+      ghosts.push({node:gh,t:0,life:0.12});
     }
   }
 
@@ -2393,9 +2405,10 @@ function updateSceneVisual(dt){
   });
 
   /* ghosts fade */
-  ghosts=ghosts.filter(function(gh){
+  ghosts=ghosts.filter(function(gh, index){
     gh.t+=dt;
-    gh.node.alpha=0.20*Math.max(0,1-gh.t/gh.life);
+    gh.node.alpha=ghostAlpha(index, ghosts.length) *
+      clamp((gh.life-gh.t)/0.03, 0, 1);
     if(gh.t>=gh.life){
       if(gh.node.parent)gh.node.parent.removeChild(gh.node);
       gh.node.destroy({children:true});
@@ -3099,14 +3112,17 @@ document.getElementById("soundBtn").addEventListener("click", function(){
      sleepEnd.index !== 6 || sleepEnd.nextIndex !== 6 ||
      sleepHeld.index !== 6 || sleepHeld.nextIndex !== 6 ||
      chargeCycle !== 980 ||
-     CAT_ANIM.sleep.fadeMs !== 35 || CAT_ANIM.stretch.fadeMs !== 25 ||
-     CAT_ANIM.charge.fadeMs !== 55 || CAT_ANIM.lick.fadeMs !== 55 ||
+     CAT_ANIM.sleep.fadeMs !== 35 || CAT_ANIM.stretch.fadeMs !== 40 ||
+     CAT_ANIM.charge.fadeMs !== 45 || CAT_ANIM.lick.fadeMs !== 45 ||
      Object.keys(CAT_ANIM).some(function(g){
        return CAT_ANIM[g].delays.length !== CAT_ANIM[g].frames.length ||
               CAT_ANIM[g].squashY.length !== CAT_ANIM[g].frames.length ||
               CAT_ANIM_PIVOT[g].length !== CAT_ANIM[g].frames.length;
      }))
     console.error("anim timing mismatch");
+  if(Math.abs(ghostAlpha(0, 3) - 0.08) > 0.001 ||
+     Math.abs(ghostAlpha(2, 3) - 0.25) > 0.001)
+    console.error("ghost opacity mismatch");
   [-15, 0, 22.5, 45, 90, 180, 315, 359.999, 360, 405, 720].forEach(function(angle){
     var blend = airBlendFor(angle);
     if(!blend || blend.mix < 0 || blend.mix > 1)
