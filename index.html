@@ -3047,6 +3047,9 @@ document.getElementById("soundBtn").addEventListener("click", function(){
   });
   if(cardTier("good",1062) !== "saiyan" || cardTier("stagger",1099) !== "fail")
     console.error("tier mismatch");
+  [[0,"0圈"],[180,"半圈"],[360,"1圈"],[540,"1圈半"],[720,"2圈"],[1080,"3圈"]].forEach(function(c){
+    if(formatLaps(formatZhou(c[0])) !== c[1]) console.error("lap format mismatch", c);
+  });
   var lv = landingVisual("stagger", 19, 0, 0);
   if(lv.frame !== CAT_POSE.stagger || lv.rotDeg !== -19) console.error("stagger visual", lv);
   lv = landingVisual("good", 18, 0, 0);
