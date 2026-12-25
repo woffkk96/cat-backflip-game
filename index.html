@@ -616,9 +616,8 @@ var camY = 0;   /* vertical camera follow so the big sprite cat stays in frame a
       (CAT_ANIM delays, real ms): ready crouch hops ~100ms/frame
       with the final crouch held longer; paw
       licking ends with a happy smiling frame held 800ms;
-      sleeping ping-pongs at 260ms/frame
-      for continuous breathing (curled/loaf breathing, belly-up
-      roll at the peak); lazy stretch 140ms transitions with the
+      sleeping plays once at 700ms/frame, then holds the final
+      pose with subtle breathing; lazy stretch 140ms transitions with the
       peak yawn frame held 500ms.
    3. Procedural juice: per-frame squashY keys (~0.96..1.04,
       scaleX compensates) interpolated with ease-in-out across
@@ -637,10 +636,10 @@ var CAT_ANIM = {
              delays:[120,110,100,110,100,110,100,110,120,800,130,120],
              squashY:[1,1,0.995,1.005,0.995,1.005,0.995,1.005,1.015,1.020,1,1] },
   sleepEnter: { mode:"once", fadeMs:35,
-             frames:[12], delays:[180], squashY:[1] },
-  sleep:   { mode:"pingpong", fadeMs:35,
+             frames:[12], delays:[700], squashY:[1] },
+  sleep:   { mode:"once", fadeMs:35,
              frames:[13,14,13,14,15,16,17],
-             delays:[260,260,260,260,260,260,260],
+             delays:[700,700,700,700,700,700,700],
              squashY:[0.985,0.990,0.998,1.008,1.018,1.030,1.035] },
   stretch: { mode:"once",     fadeMs:25,
              frames:[13,14,18,19,20,21,22,2],
@@ -2068,13 +2067,15 @@ function updateCatVisual(dt){
       var playSq = animSquash(animState);
       squashX = playSq.x; squashY = playSq.y;
     } else if(phase==="idle" && idleCat.mode === "sleep"){
-      /* Play the lie-down once before the breathing loop. */
+      /* Play the lie-down once, then breathe on the held pose. */
       var stMs = Math.max(0, idleCat.elapsed - IDLE_SLEEP_SEC) * 1000;
       stMs = REDUCED ? stMs * 0.5 : stMs;
-      animGroup = stMs < 180 ? "sleepEnter" : "sleep";
-      animState = visualAnimState(cat, animGroup, animGroup === "sleepEnter" ? stMs : stMs - 180);
+      var sleepEnterMs = CAT_ANIM.sleepEnter.delays[0];
+      animGroup = stMs < sleepEnterMs ? "sleepEnter" : "sleep";
+      animState = visualAnimState(cat, animGroup, animGroup === "sleepEnter" ? stMs : stMs - sleepEnterMs);
       var sleepSq = animSquash(animState);
-      squashX = sleepSq.x; squashY = sleepSq.y;
+      var sleepBreath = Math.sin(t * 3) * (REDUCED ? 0.0035 : 0.01);
+      squashX = sleepSq.x - sleepBreath * 0.85; squashY = sleepSq.y + sleepBreath;
     } else {
       /* ready/opening pose: the charge animation's FIRST frame,
          held perfectly still — no loop, no breathing squash, no
@@ -3073,9 +3074,8 @@ document.getElementById("soundBtn").addEventListener("click", function(){
   var stPeak = animStateAt("stretch", 110+110+140+250);
   var stEnd = animStateAt("stretch", WAKE_MS);
   var lickHappy = animStateAt("lick", 980 + 400);
-  var sleepFwd = animStateAt("sleep", 260*6 + 10);
-  var sleepBack = animStateAt("sleep", 260*7 + 10);
-  var sleepWrap = animStateAt("sleep", 260*12 + 10);
+  var sleepEnd = animStateAt("sleep", 700*7);
+  var sleepHeld = animStateAt("sleep", 700*20);
   var chargeCycle = animStateAt("charge", 0).cycleMs;
   /* v7.20 idle: static first frame; one-shot flourish durations;
      random gap stays inside 5-12s */
@@ -3090,7 +3090,14 @@ document.getElementById("soundBtn").addEventListener("click", function(){
     console.error("idle flourish mismatch");
   if(WAKE_MS !== 1580 || stPeak.index !== 3 || stPeak.delayMs !== 500 ||
      stEnd.index !== 7 || stEnd.nextIndex !== 7 || lickHappy.index !== 9 || lickHappy.delayMs !== 800 ||
-     sleepFwd.index !== 6 || sleepBack.index !== 5 || sleepWrap.index !== 0 ||
+     CAT_ANIM.sleepEnter.delays[0] !== 700 || CAT_ANIM.sleep.mode !== "once" ||
+     CAT_ANIM.sleep.delays.some(function(d){ return d !== 700; }) ||
+     CAT_ANIM.sleep.frames.some(function(f, i){
+       return animStateAt("sleep", 700*i).index !== i ||
+              animStateAt("sleep", 700*(i+1) - 1).index !== i;
+     }) ||
+     sleepEnd.index !== 6 || sleepEnd.nextIndex !== 6 ||
+     sleepHeld.index !== 6 || sleepHeld.nextIndex !== 6 ||
      chargeCycle !== 980 ||
      CAT_ANIM.sleep.fadeMs !== 35 || CAT_ANIM.stretch.fadeMs !== 25 ||
      CAT_ANIM.charge.fadeMs !== 55 || CAT_ANIM.lick.fadeMs !== 55 ||
