@@ -460,8 +460,8 @@
         </div>
       </div>
     </div>
-    <div class="speech" id="catSpeech">
-      <span id="catSpeechText"><span class="who">貓：</span>「今日一定要翻個靚後空翻喵！」</span>
+    <div class="speech" id="catSpeech" hidden>
+      <span id="catSpeechText"></span>
     </div>
     <button id="balanceBtn" type="button" disabled>平衡微調<small>每跳一次</small></button>
     <button id="holdBtn" type="button" aria-label="按住蓄力或翻轉">
@@ -777,7 +777,7 @@ function updateIdleCat(){
       idleCat.playGroup = null;   /* sleep cancels any flourish */
       idleCat.nextZzz = now; idleCat.zzzStep = 0;
       setHold("Z", "叫醒我", "撳一下，伸完懶腰先蓄力");
-      setSpeech("Zzz…瞓陣先喵");
+      setSpeech("");
       document.getElementById("hintText").textContent =
         "唔郁1分鐘：貓瞓著咗，撳大掣會伸懶腰打呵欠再準備";
     }
@@ -843,8 +843,10 @@ function setSpeech(main){
   var el = document.getElementById("catSpeech");
   var text = document.getElementById("catSpeechText");
   if(!el || !text) return;
-  text.innerHTML = "<span class=\"who\">貓：</span>「" + main + "」";
-  uiFromTo(el, {scale:0.92, rotation:-1.5}, {scale:1, rotation:0, duration:0.4, ease:"back.out(3)", overwrite:true});
+  text.textContent = main;
+  el.hidden = !main;
+  if(main)
+    uiFromTo(el, {scale:0.92, rotation:-1.5}, {scale:1, rotation:0, duration:0.4, ease:"back.out(3)", overwrite:true});
 }
 function updateWindChip(gust){
   var a = Math.abs(S.wind);
@@ -941,8 +943,8 @@ function useBalance(){
   S.balanceUsed = true;
   S.angVel *= 0.86;   /* one gentle brake per jump: helps a touch, never saves a bad flip */
   updateBalanceBtn();
-  spawnComic("平衡微調！", S.x, S.y - catSize()*2.0, 0x0284c7, -0.06, 0.9);
-  setSpeech("平衡微調喵！");
+  spawnComic("咻！", S.x, S.y - catSize()*2.0, 0x0284c7, -0.06, 0.9);
+  setSpeech("咻！");
   beep(520, 760, 0.14, "triangle", 0.10);
   /* 平衡掣用完只轉字同停用，唔再 scale 跳大跳細 */
 }
@@ -966,19 +968,9 @@ function setPhaseUI(phase){
     result:   ["★","睇成績","分享完㩒「再跳一次」"],
     tutorial: ["↻","按住蓄力","喺甜蜜區放開起跳"]
   }[phase];
-  if(S.demo && phase === "charging") setSpeech("示範開始喵！蓄力去到甜蜜區頂…");
-  else if(S.demo && phase === "air") setSpeech("順風幫轉喵！睇住我幾時放手…");
-  else if(phase === "idle")
-    setSpeech(Math.abs(S.wind) > 1.8 ? "風好大呀喵！快按住翻轉！" : "今日一定要翻個靚後空翻喵！");
-  else if(phase === "waking") setSpeech("哈欠～伸個懶腰先喵！");
-  else if(phase === "charging") setSpeech("儲緊力喵…唔好催！");
-  else if(phase === "air") setSpeech(Math.abs(S.wind) > 1.8 ? "風好大呀喵！快按住翻轉！" : "轉轉轉喵！！");
-  else if(phase === "landing" && S.result){
-    var k2 = S.result.kind;
-    setSpeech(k2==="perfect" ? "完美落地喵！型唔型？" :
-              k2==="good" ? "企穩咗喵！" :
-              k2==="stagger" ? "頭暈暈喵…" : "趴低咗喵…唔算數！");
-  }
+  setSpeech(phase === "air"
+    ? (S.demo ? "轉轉轉！" : Math.abs(S.wind) > 1.8 ? "呼！" : "轉轉轉！")
+    : "");
   if(S.demo && (phase === "charging" || phase === "air"))
     label = ["▶", "示範中…", "自動操作，唔使㩒"];
   setHold(label[0], label[1], label[2]);
@@ -1097,7 +1089,7 @@ function jump(){
   S.power = 0; updatePowerBar();
   setPhaseUI("air"); meow();
   catJumpFX();
-  spawnComic(over > 0 ? "衝過頭，頭暈喵！" : "起跳！",
+  spawnComic(over > 0 ? "咻！" : "呼！",
     S.x + catSize()*0.7, S.y - catSize()*1.7, over > 0 ? 0xdc2626 : 0xe04e2e, -0.14, 1.15);
   spectatorReact("surprise");
 }
@@ -2510,8 +2502,8 @@ function stepAir(dt){
     S.demoReleased = true; S.rotating = false; S.pressed = false;
     holdBtn.classList.remove("pressed");
     setHold("▶", "示範中…", "提早放手，慣性帶入成功窗");
-    setSpeech("提早放手喵！睇住落地角度…");
-    spawnComic("提早放手！", S.x - catSize()*0.3, S.y - catSize()*1.9, 0x0284c7, 0.1, 0.95);
+    setSpeech("咻！");
+    spawnComic("咻！", S.x - catSize()*0.3, S.y - catSize()*1.9, 0x0284c7, 0.1, 0.95);
   }
   while(S.gusts.length && S.airT >= S.gusts[0]){
     S.gusts.shift();
@@ -2526,8 +2518,8 @@ function stepAir(dt){
     uiFromTo("#windChip",{scale:1.16,x:-4},{scale:1,x:0,duration:0.5,ease:"elastic.out(1,0.4)",overwrite:true});
     beep(320, 90, 0.28, "sine", 0.07);
     spectatorReact("surprise");
-    spawnComic("陣風推我喵！", S.x - catSize()*0.3, S.y - catSize()*1.9, 0x0284c7, 0.12, 0.95);
-    setSpeech("陣風推我喵！");
+    spawnComic("呼！", S.x - catSize()*0.3, S.y - catSize()*1.9, 0x0284c7, 0.12, 0.95);
+    setSpeech("呼！");
     toast("陣風突襲！風向變咗！", 1400);
   }
   var prevY = S.y, prevRot = S.rot, prevX = S.x;
@@ -2976,7 +2968,7 @@ function startDemo(){
   S.chargeRate = 62;
   updatePowerBar(); updateWindChip(); updateGauge();
   setHold("▶", "示範中…", "準備動作播一次，尾幀定住蓄力");
-  setSpeech("示範開始喵！準備動作播一次就定住尾幀蓄力…");
+  setSpeech("");
   toast("示範模式：3周成功，唔計分", 2200);
 }
 function startGame(){
