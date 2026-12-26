@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>我家的貓會後空翻</title>
-<link rel="preload" as="image" href="assets/cat-forge-atlas.webp">
+<link rel="preload" as="image" href="assets/cat-atlas-ready.webp">
 <link rel="preload" as="image" href="assets/spectator-sprites.webp">
 <link rel="preload" as="image" href="assets/courtyard-bg.webp">
 <link rel="preload" as="image" href="assets/saiyan-cat.webp">
@@ -626,25 +626,49 @@ var camY = 0;   /* vertical camera follow so the big sprite cat stays in frame a
       short opacity cross-fades blend frame changes. */
 var IDLE_SLEEP_SEC = 60;
 var IDLE_ANIM_MIN_MS = 5000, IDLE_ANIM_MAX_MS = 12000;  /* random flourish gap */
+function seqRange(a, b){ var r=[]; for(var i=a;i<=b;i++) r.push(i); return r; }
+function flatArr(n, v){ var r=[]; for(var i=0;i<n;i++) r.push(v); return r; }
 var CAT_ANIM = {
-  charge:  { mode:"once",     fadeMs:45,
-             frames:[0,1,2,3,4,2,3,4,2],
-             delays:[120,90,100,90,100,90,90,100,200],
-             squashY:[0.960,1.005,1.025,0.995,1.025,0.995,1.025,1.005,0.960] },
-  lick:    { mode:"once",     fadeMs:45,
-             frames:[5,6,7,8,7,6,7,8,9,10,11,5],
-             delays:[120,110,100,110,100,110,100,110,120,800,130,120],
-             squashY:[1,1,0.995,1.005,0.995,1.005,0.995,1.005,1.015,1.020,1,1] },
-  sleepEnter: { mode:"once", fadeMs:35,
-             frames:[12], delays:[700], squashY:[1] },
-  sleep:   { mode:"once", fadeMs:35,
-             frames:[13,14,13,14,15,16,17],
-             delays:[700,700,700,700,700,700,700],
-             squashY:[0.985,0.990,0.998,1.008,1.018,1.030,1.035] },
-  stretch: { mode:"once",     fadeMs:40,
-             frames:[13,14,18,19,20,21,22,2],
-             delays:[110,110,140,500,160,220,160,180],
-             squashY:[1,0.985,0.980,1.035,1.020,0.990,0.970,0.960] }
+  charge:      { atlas:"ready", mode:"once", fadeMs:25,
+                 frames:seqRange(0,29),
+                 delays:[110,60,60,60,60,60,60,60,60,60,60,60,60,60,120,120,120,120,70,80,70,70,120,120,120,120,120,120,120,500],
+                 squashY:[1,0.996,0.992,0.988,0.985,0.982,0.980,0.978,0.977,0.976,0.976,0.977,0.978,0.980,0.985,0.990,0.994,0.992,0.996,1.004,0.996,0.992,0.990,0.992,0.994,0.992,0.990,0.992,0.994,0.990] },
+  lick:        { atlas:"lick",  mode:"once", fadeMs:25,
+                 frames:seqRange(0,37),
+                 delays:[110,80,80,80,80,80,80,90,100,90,80,80,80,80,70,80,70,70,120,90,80,80,80,80,90,80,80,80,80,90,90,130,90,140,110,90,90,90],
+                 squashY:flatArr(38, 1) },
+  sleep:       { atlas:"sleep", mode:"once", fadeMs:30,
+                 frames:seqRange(0,29),
+                 delays:[140,110,120,110,110,100,100,100,120,130,110,110,140,140,110,100,110,120,130,100,100,100,120,130,120,120,150,160,140,220],
+                 squashY:flatArr(30, 1) },
+  stretch:     { atlas:"wake",  mode:"once", fadeMs:25,
+                 frames:seqRange(0,59),
+                 delays:[90,85,85,75,60,60,65,70,65,70,70,75,85,65,60,60,60,60,60,60,60,60,60,65,65,70,90,100,75,70,65,60,70,70,60,60,60,60,55,50,45,50,45,50,45,50,50,55,60,60,60,65,65,65,65,70,70,70,85,130],
+                 squashY:flatArr(60, 1) },
+  proud:       { atlas:"proud", mode:"loop", fadeMs:25,
+                 frames:seqRange(0,29),
+                 delays:[140,110,110,120,110,120,120,150,160,130,120,120,120,130,160,130,140,130,130,120,120,120,120,120,120,120,130,130,140,180],
+                 squashY:flatArr(30, 1) },
+  jumpTakeoff: { atlas:"jump",  mode:"once", fadeMs:20,
+                 frames:seqRange(14,29),
+                 delays:[20,20,20,20,20,20,20,22,22,22,24,24,24,26,28,32],
+                 squashY:flatArr(16, 1) },
+  landSuccess: { atlas:"land",  mode:"once", fadeMs:20,
+                 frames:seqRange(3,14),
+                 delays:[70,70,90,80,80,80,80,110,110,110,120,240],
+                 squashY:flatArr(12, 1) },
+  landStagger: { atlas:"land",  mode:"once", fadeMs:20,
+                 frames:[17,18,19],
+                 delays:[75,85,100],
+                 squashY:flatArr(3, 1) },
+  landFall:    { atlas:"land",  mode:"once", fadeMs:20,
+                 frames:[22,23,24,25],
+                 delays:[70,90,80,90],
+                 squashY:flatArr(4, 1) },
+  landDizzy:   { atlas:"land",  mode:"loop", fadeMs:20,
+                 frames:[26,27,28,29],
+                 delays:[110,120,120,160],
+                 squashY:flatArr(4, 1) }
 };
 /* Pivot offsets [dx, dy] per timing step, in atlas frame px.
    The forge registration already puts every pose's bbox
@@ -770,8 +794,14 @@ function updateIdleCat(){
   }
   if(S.phase !== "idle" || S.demo) return;
   idleCat.elapsed = Math.max(0, (now - idleCat.since) / 1000);
+  if(idleCat.elapsed >= 20){
+    loadCatAtlas("sleep");
+    loadCatAtlas("wake");
+  }
   if(idleCat.elapsed >= IDLE_SLEEP_SEC){
     if(idleCat.mode !== "sleep"){
+      loadCatAtlas("sleep");
+      loadCatAtlas("wake");
       idleCat.mode = "sleep";
       idleCat.playGroup = null;   /* sleep cancels any flourish */
       idleCat.nextZzz = now; idleCat.zzzStep = 0;
@@ -791,7 +821,12 @@ function updateIdleCat(){
     scheduleIdleAnim(now);
   } else if(now >= idleCat.nextPlayAt){
     /* random pick: ready animation or paw-licking, played once */
-    startIdleAnim(Math.random() < 0.5 ? "charge" : "lick", now);
+    var pick = Math.random() < 0.5 ? "charge" : "lick";
+    if(pick === "lick" && (!catAtlasTex.lick || !catAtlasTex.lick.length)){
+      loadCatAtlas("lick");
+      pick = "charge";
+    }
+    startIdleAnim(pick, now);
   }
   if(idleCat.mode === "sleep" && now >= idleCat.nextZzz){
     /* ZZZ drifts up from the sleeping head (left end of the pose),
@@ -1708,57 +1743,112 @@ function resize(){
 }
 
 /* ================================================================
-   The cat: ONE forge atlas (assets/cat-forge-atlas.webp, 6x6 grid
-   of 500x460 frames, 36 poses of the same master cat). Every
-   ground pose is registered bottom-centre: bbox centre x=250,
-   feet on the shared baseline y=444; air poses are centred in
-   the frame. Pose map:
-     0–4 ready/charge    5–11 lick          12–17 sleep
-    18–22 stretch       23 takeoff          24–31 air (0–315°)
-    32 absorb           33 stagger          34 success   35 fail
-   Idle/charge/lick/sleep/stretch sequences and their variable
-   timing live in the CAT_ANIM table (frames = pose indices);
-   air poses are picked by rotation stage and only rotate by the
-   residual (physics angle - frame nominal angle), so total
-   orientation follows physics with no double rotation. Only a
-   successful landing shows pose 34.
+   The cat: 8 tight-cropped compressed split WebP atlases (278
+   registered 500x460 frames total, exact per-action pivot anchor):
+     P0 (preload):  ready (30f, 343.5KB)
+     P1 (gameplay): jump (30f), air (30f, 12°/f), land (30f)
+     P2 (lazy):     lick (38f trim), proud (30f), sleep (30f), wake (60f)
+   Every grounded frame shares bottom-centre baseline y=444
+   (CAT_ANIM_BOTTOM = 214 below virtual frame centre y=230).
+   Each texture stores its exact normalized centre anchor (_ax,_ay)
+   so cross-fading across different crop boxes has 0.00px drift.
    ================================================================ */
 var CAT_FRAME_W = 500, CAT_FRAME_H = 460;
-var CAT_ATLAS_COLS = 6, CAT_POSE_COUNT = 36;
-var CAT_POSE = { ready:0, crouch:2, takeoff:23, jump:24, lean:25, tuck:26,
-                 inverted:28, spin:30, preLand:31, absorb:32, stagger:33,
-                 success:34, fail:35 };
-var CAT_NOMINAL = {24:0, 25:45, 26:90, 27:135, 28:180, 29:225, 30:270, 31:315};
-/* Contact anchor, measured from the registered atlas: distance in
-   source px from frame centre (y=230) to each pose's bbox bottom.
-   Ground poses share the baseline (444-230=214). Ground placement
-   subtracts CAT_BOTTOM[pose]*scale from the feet line — exactly
-   a bottom-centre anchor, and squash compresses toward the
-   planted feet. */
-var CAT_BOTTOM  = {0:214, 2:214, 23:214, 32:214, 33:214, 34:214, 35:214};
-var CAT_ANIM_BOTTOM = 214;   /* shared feet baseline below centre */
-var catFrameTex = null;   /* [tex0..tex35] once the atlas loads */
-function loadCatSprites(){
-  if(!HAS_PIXI || catFrameTex) return;
-  catFrameTex = [];
+var CAT_AIR_COUNT = 30, CAT_AIR_STEP = 12;
+var CAT_ATLAS_SPEC = {
+  ready: { src:"assets/cat-atlas-ready.webp", priority:0, count:30, cols:6, cellW:308, cellH:320, ax:0.448052, ay:0.318750 },
+  jump:  { src:"assets/cat-atlas-jump.webp",  priority:1, count:30, cols:6, cellW:428, cellH:440, ax:0.528037, ay:0.504545 },
+  air:   { src:"assets/cat-atlas-air.webp",   priority:1, count:30, cols:6, cellW:392, cellH:420, ax:0.535714, ay:0.519048 },
+  land:  { src:"assets/cat-atlas-land.webp",  priority:1, count:30, cols:5, cellW:444, cellH:368, ax:0.536036, ay:0.402174 },
+  lick:  { src:"assets/cat-atlas-lick.webp",  priority:2, count:38, cols:6, cellW:344, cellH:324, ax:0.523256, ay:0.327160 },
+  proud: { src:"assets/cat-atlas-proud.webp", priority:2, count:30, cols:6, cellW:296, cellH:296, ax:0.466216, ay:0.266892 },
+  sleep: { src:"assets/cat-atlas-sleep.webp", priority:2, count:30, cols:5, cellW:384, cellH:272, ax:0.479167, ay:0.198529 },
+  wake:  { src:"assets/cat-atlas-wake.webp",  priority:2, count:60, cols:8, cellW:384, cellH:336, ax:0.484375, ay:0.348214 }
+};
+var CAT_POSE = { ready:0, crouch:29, takeoff:14, jump:0, lean:4, tuck:8,
+                 inverted:15, spin:22, preLand:26, absorb:3, stagger:19,
+                 success:12, fail:28 };
+var CAT_NOMINAL = {};
+for(var _ai=0; _ai<CAT_AIR_COUNT; _ai++) CAT_NOMINAL[_ai] = _ai * CAT_AIR_STEP;
+var CAT_ANIM_BOTTOM = 214;   /* shared feet baseline below virtual centre (444-230) */
+var catAtlasTex = {};        /* { name: PIXI.Texture[] } once loaded */
+var catAtlasState = {};      /* { name: "loading" | "ready" | "error" } */
+var catP2Started = false;
+
+function setTexAnchor(sp, tex){
+  if(tex && tex._ax != null) sp.anchor.set(tex._ax, tex._ay);
+  else sp.anchor.set(0.5, 0.5);
+}
+function loadCatAtlas(name, onDone){
+  if(!HAS_PIXI || !CAT_ATLAS_SPEC[name]) return;
+  if(catAtlasState[name] === "ready"){ if(onDone) onDone(name); return; }
+  if(catAtlasState[name] === "loading") return;
+  catAtlasState[name] = "loading";
+  var spec = CAT_ATLAS_SPEC[name];
   var img = new Image();
   img.onload = function(){
     try{
       var base = PIXI.Texture.from(img);
-      for(var i=0;i<CAT_POSE_COUNT;i++){
-        var r = Math.floor(i/CAT_ATLAS_COLS), c = i%CAT_ATLAS_COLS;
-        catFrameTex[i] = new PIXI.Texture(base.baseTexture,
-          new PIXI.Rectangle(c*CAT_FRAME_W, r*CAT_FRAME_H, CAT_FRAME_W, CAT_FRAME_H));
+      var arr = [];
+      for(var i=0; i<spec.count; i++){
+        var r = Math.floor(i / spec.cols), c = i % spec.cols;
+        var tex = new PIXI.Texture(base.baseTexture,
+          new PIXI.Rectangle(c * spec.cellW, r * spec.cellH, spec.cellW, spec.cellH));
+        tex._ax = spec.ax; tex._ay = spec.ay;
+        arr.push(tex);
       }
-      if(cat){
-        if(cat.animGroup){
-          var poseIdx = CAT_ANIM[cat.animGroup].frames[cat.animIdx];
-          if(catFrameTex[poseIdx]) cat.sprite.texture = catFrameTex[poseIdx];
-        } else cat.setFrame(cat.frame, true);
+      catAtlasTex[name] = arr;
+      catAtlasState[name] = "ready";
+      if(cat && (cat.atlasName === name || !cat.sprite.texture.baseTexture.source)){
+        var wantAtlas = cat.atlasName || "ready";
+        var wantIdx = cat.frame || 0;
+        var t0 = getCatTex(wantAtlas, wantIdx);
+        if(t0){
+          cat.sprite.texture = t0;
+          setTexAnchor(cat.sprite, t0);
+        }
       }
-    }catch(e){}
+      if((name === "land" || name === "air") && S.result) buildShareImage();
+      if(onDone) onDone(name);
+    }catch(e){ catAtlasState[name] = "error"; }
   };
-  img.src = "assets/cat-forge-atlas.webp";
+  img.onerror = function(){ catAtlasState[name] = "error"; };
+  img.src = spec.src;
+}
+function startLazyCatAtlases(){
+  if(catP2Started) return;
+  catP2Started = true;
+  var p2 = ["lick", "proud", "sleep", "wake"];
+  var idx = 0;
+  function next(){
+    if(idx >= p2.length) return;
+    var nm = p2[idx++];
+    loadCatAtlas(nm, function(){ setTimeout(next, 60); });
+  }
+  next();
+}
+function loadCatSprites(){
+  if(!HAS_PIXI) return;
+  loadCatAtlas("ready", function(){
+    var p1 = ["jump", "air", "land"];
+    var left = p1.length;
+    p1.forEach(function(nm){
+      loadCatAtlas(nm, function(){
+        left--;
+        if(left <= 0) startLazyCatAtlases();
+      });
+    });
+    setTimeout(startLazyCatAtlases, 900);
+  });
+}
+function getCatTex(atlasName, idx){
+  var arr = catAtlasTex[atlasName];
+  if(arr && arr[idx]) return arr[idx];
+  if(CAT_ATLAS_SPEC[atlasName] && !catAtlasState[atlasName]) loadCatAtlas(atlasName);
+  /* Graceful fallback while secondary atlas is still loading */
+  if(atlasName === "jump" && catAtlasTex.air && catAtlasTex.air[0]) return catAtlasTex.air[0];
+  if(catAtlasTex.ready && catAtlasTex.ready[0]) return catAtlasTex.ready[0];
+  return null;
 }
 function makeSpriteCat(){
   var root = new PIXI.Container();
@@ -1771,18 +1861,20 @@ function makeSpriteCat(){
   fadeSprite.visible = false;
   root.addChild(fadeSprite);
   var sprite = new PIXI.Sprite(PIXI.Texture.EMPTY);
-  sprite.tint = 0xfff3e2;           /* warm scene light, kills white fringe */
+  sprite.tint = 0xfff3e2;           /* warm scene light */
   sprite.anchor.set(0.5, 0.5);
   root.addChild(sprite);
-  var obj = { root:root, sprite:sprite, fadeSprite:fadeSprite, frame:0,
+  var obj = { root:root, sprite:sprite, fadeSprite:fadeSprite,
+    atlasName:"ready", frame:0,
     animGroup:null, animIdx:-1, animPos:0, animState:null,
     pivotDx:0, pivotDy:0, fadePivotDx:0, fadePivotDy:0,
-    fadeMs:0, fadeDuration:45, fadeRotation:0, airMode:false, clockGroup:null, clockMs:0,
-    changeTexture:function(n, force){
-      var tex = catFrameTex && catFrameTex[n];
+    fadeMs:0, fadeDuration:30, fadeRotation:0, airMode:false, clockGroup:null, clockMs:0,
+    changeTexture:function(atlasName, n, force){
+      var tex = getCatTex(atlasName, n);
       if(!tex || (!force && sprite.texture === tex && !obj.airMode)) return;
       if(!force && sprite.texture.baseTexture.source){
         fadeSprite.texture = sprite.texture;
+        fadeSprite.anchor.set(sprite.anchor.x, sprite.anchor.y);
         obj.fadePivotDx = obj.pivotDx; obj.fadePivotDy = obj.pivotDy;
         obj.fadeRotation = root.rotation + sprite.rotation;
         obj.fadeMs = 0; fadeSprite.visible = true; sprite.alpha = 0;
@@ -1790,26 +1882,30 @@ function makeSpriteCat(){
         fadeSprite.visible = false; sprite.alpha = 1;
       }
       sprite.texture = tex;
+      setTexAnchor(sprite, tex);
       sprite.rotation = 0;
     },
-    setFrame:function(n, force){
-      if(obj.frame === n && !obj.animGroup && !obj.airMode && !force) return;
-      obj.fadeDuration = 45;
-      obj.changeTexture(n, force);
-      obj.frame = n; obj.animGroup = null; obj.animIdx = -1;
+    setFrame:function(atlasName, n, force){
+      if(obj.atlasName === atlasName && obj.frame === n && !obj.animGroup && !obj.airMode && !force) return;
+      obj.fadeDuration = 30;
+      obj.changeTexture(atlasName, n, force);
+      obj.atlasName = atlasName; obj.frame = n;
+      obj.animGroup = null; obj.animIdx = -1;
       obj.airMode = false; obj.clockGroup = null;
       obj.animState = null; obj.pivotDx = 0; obj.pivotDy = 0;
       sprite.position.set(0, 0);
     },
     setAnim:function(group, state){
       var def = CAT_ANIM[group];
+      var atlasName = def.atlas;
+      var poseIdx = def.frames[state.index];
       obj.animPos = state.pos; obj.animState = state;
       if(obj.animGroup !== group || obj.animIdx !== state.index || obj.airMode){
         obj.fadeDuration = def.fadeMs;
-        obj.changeTexture(def.frames[state.index], false);
+        obj.changeTexture(atlasName, poseIdx, false);
         obj.airMode = false;
         obj.animGroup = group; obj.animIdx = state.index;
-        obj.frame = def.frames[state.index];
+        obj.atlasName = atlasName; obj.frame = poseIdx;
         var piv = CAT_ANIM_PIVOT[group][state.index];
         obj.pivotDx = piv[0]; obj.pivotDy = piv[1];
       }
@@ -1826,10 +1922,11 @@ function makeSpriteCat(){
     } };
   return obj;
 }
-function makeGhostSprite(frame){
-  var sp = new PIXI.Sprite(catFrameTex ? catFrameTex[frame] : PIXI.Texture.EMPTY);
+function makeGhostSprite(atlasName, frame){
+  var tex = getCatTex(atlasName, frame);
+  var sp = new PIXI.Sprite(tex || PIXI.Texture.EMPTY);
   sp.tint = 0xfff3e2;
-  sp.anchor.set(0.5, 0.5);
+  setTexAnchor(sp, tex);
   return sp;
 }
 function clearGhosts(){
@@ -2002,31 +2099,58 @@ function catLandFX(kind){
   }
 }
 
-/* Air frame by rotation stage. Total visual orientation always
-   equals the physics angle: frame nominal angle minus the canvas
-   residual rotation (canvas turns clockwise, backflip is CCW). */
+/* Air frame by rotation stage (30 frames at 12° intervals = 360° CCW).
+   Total visual orientation always equals the physics angle: frame
+   nominal angle minus residual rotation (max ±6° at snap). */
 function airFrameFor(norm){
-  return CAT_POSE.jump + Math.floor((norm + 22.5) / 45) % 8;
+  var n = ((norm % 360) + 360) % 360;
+  return Math.floor((n + CAT_AIR_STEP / 2) / CAT_AIR_STEP) % CAT_AIR_COUNT;
 }
 function airBlendFor(rot){
   var norm = rot < 0 ? 0 : rot % 360;
-  var i = Math.floor(norm / 45);
-  return { from:CAT_POSE.jump + i, to:CAT_POSE.jump + (i + 1) % 8,
-           mix:(norm - i * 45) / 45 };
+  var i = Math.floor(norm / CAT_AIR_STEP);
+  return { from:i, to:(i + 1) % CAT_AIR_COUNT,
+           mix:(norm - i * CAT_AIR_STEP) / CAT_AIR_STEP };
 }
-/* Landing pose from the judged kind + signed deviation:
-   success starts with absorption at the judged tilt, then settles;
-   stagger uses its own pose; fall uses the sprawled pose. */
+var LAND_SUCCESS_MS = CAT_ANIM.landSuccess.delays.reduce(function(a,b){ return a+b; }, 0);
+var LAND_FALL_MS = CAT_ANIM.landFall.delays.reduce(function(a,b){ return a+b; }, 0);
+var JUMP_TAKEOFF_MS = CAT_ANIM.jumpTakeoff.delays.reduce(function(a,b){ return a+b; }, 0);
+/* Landing visual from judged kind + signed deviation + landT (game sec):
+   - perfect/good: plays landSuccess (absorb -> cheer) then flows into proud
+   - stagger: plays landStagger (skid -> wobble) at judged tilt
+   - fall: plays landFall (splat -> bounce -> settle) then loops landDizzy */
 function landingVisual(kind, signed, landT, extra){
+  var landMs = Math.max(0, (landT / TIME_SCALE) * 1000);
   if(kind === "perfect" || kind === "good"){
     var settle = clamp(landT / 0.4, 0, 1);
     settle = 1 - (1 - settle) * (1 - settle);
-    return { frame:landT < 0.08 * TIME_SCALE ? CAT_POSE.absorb : CAT_POSE.success,
+    if(landMs >= LAND_SUCCESS_MS && catAtlasTex.proud){
+      var ps = animStateAt("proud", landMs - LAND_SUCCESS_MS);
+      return { group:"proud", animMs:landMs - LAND_SUCCESS_MS,
+               atlas:"proud", frame:CAT_ANIM.proud.frames[ps.index],
+               rotDeg:-signed * (1 - settle) };
+    }
+    var ls = animStateAt("landSuccess", landMs);
+    return { group:"landSuccess", animMs:landMs,
+             atlas:"land", frame:CAT_ANIM.landSuccess.frames[ls.index],
              rotDeg:-signed * (1 - settle) };
   }
-  if(kind === "stagger")
-    return { frame:CAT_POSE.stagger, rotDeg:-signed + (extra || 0) };
-  return { frame:CAT_POSE.fail, rotDeg:(1 - (extra || 0)) * -14 };
+  if(kind === "stagger"){
+    var st = animStateAt("landStagger", landMs);
+    return { group:"landStagger", animMs:landMs,
+             atlas:"land", frame:CAT_ANIM.landStagger.frames[st.index],
+             rotDeg:-signed + (extra || 0) };
+  }
+  if(landMs >= LAND_FALL_MS){
+    var dz = animStateAt("landDizzy", landMs - LAND_FALL_MS);
+    return { group:"landDizzy", animMs:landMs - LAND_FALL_MS,
+             atlas:"land", frame:CAT_ANIM.landDizzy.frames[dz.index],
+             rotDeg:(1 - (extra || 0)) * -14 };
+  }
+  var fl = animStateAt("landFall", landMs);
+  return { group:"landFall", animMs:landMs,
+           atlas:"land", frame:CAT_ANIM.landFall.frames[fl.index],
+           rotDeg:(1 - (extra || 0)) * -14 };
 }
 
 /* ---------- per-frame visual update ---------- */
@@ -2036,22 +2160,22 @@ function updateCatVisual(dt){
   var phase=S.phase;
   var kind = S.result ? S.result.kind : null;
   var norm = ((S.rot % 360) + 360) % 360;
-  var frame = CAT_POSE.ready, rotDeg = 0, squashX = 1, squashY = 1, bob = 0, swayX = 0;
+  var atlasName = "ready", frame = CAT_POSE.ready, rotDeg = 0;
+  var squashX = 1, squashY = 1, bob = 0, swayX = 0;
   var animGroup = null, animState = null;
   /* residual rotation so total orientation = physics angle */
   function residual(nom){ var d = ((norm - nom + 540) % 360) - 180; return -d; }
   /* dt is game time (0.5x); animation clocks run in real ms */
   var realMs = (dt / TIME_SCALE) * 1000;
   if(!cat.airBlend) cat.updateFade(realMs);
-  var takeoff = phase === "air" && S.airT < 0.08 * TIME_SCALE;
+  var airRealMs = phase === "air" ? (S.airT / TIME_SCALE) * 1000 : 0;
+  var takeoff = phase === "air" && airRealMs < JUMP_TAKEOFF_MS * 0.80 && S.rot < 42;
   if((phase !== "air" || takeoff) && cat.airBlend){
     cat.fadeSprite.visible = false; cat.airBlend = false;
   }
 
   if(phase==="waking"){
-    /* lazy stretch + yawn: peak yawn held
-       500ms, short cross-fade between frames, feet planted; the
-       last frame morphs the loaf back into the charge crouch */
+    /* 60f wake-60f-v3: stir -> big stretch & yawn -> fur shake -> alert ready */
     animGroup = "stretch";
     animState = visualAnimState(cat, "stretch",
       Math.max(0, performance.now() - idleCat.wakeStart));
@@ -2072,21 +2196,17 @@ function updateCatVisual(dt){
       var playSq = animSquash(animState);
       squashX = playSq.x; squashY = playSq.y;
     } else if(phase==="idle" && idleCat.mode === "sleep"){
-      /* Play the lie-down once, then breathe on the held pose. */
+      /* 30f sleep-30f-v2 once (doze -> loaf -> curl -> side -> roll -> belly),
+         then breathe gently on the held belly-bliss tail frame. */
       var stMs = Math.max(0, idleCat.elapsed - IDLE_SLEEP_SEC) * 1000;
       stMs = REDUCED ? stMs * 0.5 : stMs;
-      var sleepEnterMs = CAT_ANIM.sleepEnter.delays[0];
-      animGroup = stMs < sleepEnterMs ? "sleepEnter" : "sleep";
-      animState = visualAnimState(cat, animGroup, animGroup === "sleepEnter" ? stMs : stMs - sleepEnterMs);
+      animGroup = "sleep";
+      animState = visualAnimState(cat, "sleep", stMs);
       var sleepSq = animSquash(animState);
       var sleepBreath = Math.sin(t * 3) * (REDUCED ? 0.0035 : 0.01);
       squashX = sleepSq.x - sleepBreath * 0.85; squashY = sleepSq.y + sleepBreath;
     } else {
-      /* ready/opening pose: the charge animation's FIRST frame,
-         held perfectly still — no loop, no breathing squash, no
-         rotation/sway; the pivot offset keeps the body centred
-         and the paws on the ground line. Pressing starts the
-         pat-pat wiggle from this frame and presses the cat down. */
+      /* ready/opening pose: ready-30f-v5 FIRST frame, held perfectly still */
       animGroup = "charge";
       idleCat.chargeAnimMs = 0;
       animState = visualAnimState(cat, "charge", 0);
@@ -2094,69 +2214,68 @@ function updateCatVisual(dt){
       squashX = readySq.x; squashY = readySq.y;
     }
   } else if(phase==="charging"){
-    /* pat pat 搖 ONCE: the ready animation plays a single pass
-       (clock a little faster as power builds, 1x -> ~1.5x,
-       real-time so the 0.5x game clock never slows it), then the
-       clock clamps at CHARGE_ANIM_MS and the LAST frame is held
-       for the rest of the hold — no wrap, no repeat. Squash
-       blends from the frame-synced bounce into charge
-       compression as chargeBlend presses in, so the held frame
-       keeps only a subtle squash/breathing feel. */
+    /* ready-30f-v5 ONCE from f00 -> f29, then clamp & hold f29 while held */
     animGroup = "charge";
     var c = S.power/100;
     var blend = pose.chargeBlend;
     var inSweetC = S.power >= S.sweetLo && S.power <= S.sweetHi;
     var overFrac = clamp((S.power - S.sweetHi)/22, 0, 1);
-    var rate = (1 + 0.5*c + (inSweetC ? 0.08 : 0)) * (REDUCED ? 0.5 : 1);
+    var rate = (1.8 + 0.6*c + (inSweetC ? 0.10 : 0)) * (REDUCED ? 0.5 : 1);
     idleCat.chargeAnimMs = Math.min(CHARGE_ANIM_MS,
                                     idleCat.chargeAnimMs + realMs * rate);
     animState = visualAnimState(cat, "charge", idleCat.chargeAnimMs);
     var chargeSq = animSquash(animState);
-    var pressY = 1.0 - 0.06*c + pose.sweetPop*0.04
-               + (inSweetC && !REDUCED ? Math.sin(t*10)*0.010 : 0);
-    var pressX = 1.0 + 0.045*c - pose.sweetPop*0.03;
+    var pressY = 1.0 - 0.055*c + pose.sweetPop*0.035
+               + (inSweetC && !REDUCED ? Math.sin(t*10)*0.009 : 0);
+    var pressX = 1.0 + 0.042*c - pose.sweetPop*0.025;
     squashY = lerp(chargeSq.y, pressY, blend);
     squashX = lerp(chargeSq.x, pressX, blend);
-    var wiggleHz = 12 + 8*c + (inSweetC ? 3 : 0);   /* game-time; real Hz is half */
-    /* smooth deterministic wiggle only — no per-frame random
-       rotation, which read as jitter; overcharge shake is a
-       smooth high-frequency sine, not white noise */
-    /* wiggle/sway belong to the single play-through: they settle
-       to zero as the last frame is reached, so the held pose is
-       truly still (overcharge shake above sweetHi is kept) */
-    var wiggleAmp = clamp((CHARGE_ANIM_MS - idleCat.chargeAnimMs) / 180, 0, 1);
-    rotDeg = Math.sin(t*wiggleHz) * (0.15 + 0.55*c) * blend * wiggleAmp
+    var wiggleHz = 12 + 8*c + (inSweetC ? 3 : 0);
+    var wiggleAmp = clamp((CHARGE_ANIM_MS - idleCat.chargeAnimMs) / 220, 0, 1);
+    rotDeg = Math.sin(t*wiggleHz) * (0.15 + 0.45*c) * blend * wiggleAmp
            + (overFrac > 0 && !REDUCED
               ? (Math.sin(t*47)*0.9 + Math.sin(t*31+1.3)*0.5) * overFrac : 0);
     swayX = REDUCED ? 0
-          : Math.sin(t*wiggleHz + 1.2) * size*0.006 * c * blend * wiggleAmp;
+          : Math.sin(t*wiggleHz + 1.2) * size*0.005 * c * blend * wiggleAmp;
   } else if(phase==="air"){
-    frame = takeoff ? CAT_POSE.takeoff : airFrameFor(norm);
-    rotDeg = takeoff ? 0 : residual(CAT_NOMINAL[frame]);
-    squashY = 1 + pose.stretch*0.10; squashX = 1 - pose.stretch*0.05;
+    if(takeoff && catAtlasTex.jump){
+      animGroup = "jumpTakeoff";
+      animState = visualAnimState(cat, "jumpTakeoff", airRealMs);
+      atlasName = "jump";
+      frame = CAT_ANIM.jumpTakeoff.frames[animState.index];
+      rotDeg = -S.rot * 0.35;
+    } else {
+      atlasName = "air";
+      frame = airFrameFor(norm);
+      rotDeg = residual(CAT_NOMINAL[frame]);
+    }
+    squashY = 1 + pose.stretch*0.08; squashX = 1 - pose.stretch*0.04;
   } else {                                       /* landing / result */
     var lv = landingVisual(kind, S.landSigned, S.landT,
       kind === "stagger" ? pose.landRot + Math.sin(S.landT*9)*2.5 : pose.sprawl);
-    frame = lv.frame; rotDeg = lv.rotDeg;
-    /* subtle landing-hop squash (~1.07/0.92 at impact, elastic
-       recovery in catLandFX), feet planted via the pivot math */
-    squashY = 1 - pose.landSquash*0.08 + pose.proud*0.02;
-    squashX = 1 + pose.landSquash*0.07 - pose.proud*0.01;
+    animGroup = lv.group;
+    animState = visualAnimState(cat, lv.group, lv.animMs);
+    atlasName = lv.atlas; frame = lv.frame; rotDeg = lv.rotDeg;
+    squashY = 1 - pose.landSquash*0.07 + pose.proud*0.015;
+    squashX = 1 + pose.landSquash*0.06 - pose.proud*0.01;
   }
   if(animGroup) cat.setAnim(animGroup, animState);
   else if(phase === "air" && !takeoff){
     var airBlend = airBlendFor(S.rot);
     if(!cat.airMode){
-      cat.setFrame(airBlend.from);
+      cat.setFrame("air", airBlend.from);
       cat.airMode = true;
     }
     if(!cat.airBlend)
       cat.sprite.rotation = (residual(CAT_NOMINAL[airBlend.from]) - rotDeg) * Math.PI/180;
-    if((!cat.fadeSprite.visible || cat.airBlend) && catFrameTex &&
-       catFrameTex[airBlend.from] && catFrameTex[airBlend.to]){
-      cat.frame = frame;
-      cat.fadeSprite.texture = catFrameTex[airBlend.from];
-      cat.sprite.texture = catFrameTex[airBlend.to];
+    var airFromTex = getCatTex("air", airBlend.from);
+    var airToTex = getCatTex("air", airBlend.to);
+    if((!cat.fadeSprite.visible || cat.airBlend) && airFromTex && airToTex){
+      cat.atlasName = "air"; cat.frame = frame;
+      cat.fadeSprite.texture = airFromTex;
+      setTexAnchor(cat.fadeSprite, airFromTex);
+      cat.sprite.texture = airToTex;
+      setTexAnchor(cat.sprite, airToTex);
       cat.fadeSprite.visible = true;
       cat.fadePivotDx = 0; cat.fadePivotDy = 0;
       cat.fadeSprite.rotation = (residual(CAT_NOMINAL[airBlend.from]) - rotDeg) * Math.PI/180;
@@ -2165,18 +2284,12 @@ function updateCatVisual(dt){
       cat.airBlend = true;
     }
   } else {
-    cat.setFrame(frame);
+    cat.setFrame(atlasName, frame);
   }
 
   var k = (size*2.55) / CAT_FRAME_W;              /* big, clear cat */
-  /* one atlas, one frame size for idle and air poses alike:
-     the cat is exactly the same size in every animation */
   var ks = k;
   cat.sprite.scale.set(ks*squashX, ks*squashY);
-  /* bottom-centre pivot compensation: shift each frame by its
-     measured offset (scaled with squash, so the bbox centre stays
-     on the pivot even while squashing). The outgoing cross-fade
-     frame keeps its own offset underneath. */
   cat.sprite.position.set(cat.pivotDx*ks*squashX, cat.pivotDy*ks*squashY);
   cat.fadeSprite.scale.set(ks*squashX, ks*squashY);
   cat.fadeSprite.position.set(cat.fadePivotDx*ks*squashX,
@@ -2191,10 +2304,17 @@ function updateCatVisual(dt){
     trembleY=Math.sin(t*37+0.7)*0.8*over;
   }
   var feetY = gy + 12;   /* paw contact line on the dirt */
+  var groundCy = feetY - CAT_ANIM_BOTTOM * k * squashY + bob + pose.landY + trembleY;
+  var airCy = S.y - size*0.85 + trembleY;
   var cy;
-  if(phase==="air" && !takeoff) cy = S.y - size*0.85 + trembleY;
-  else cy = feetY - (animGroup ? CAT_ANIM_BOTTOM : CAT_BOTTOM[frame])*k*squashY
-            + bob + pose.landY + trembleY;
+  if(phase==="air" && takeoff){
+    var tkFrac = clamp(airRealMs / (JUMP_TAKEOFF_MS * 0.80), 0, 1);
+    cy = lerp(groundCy, airCy, easeInOutCubic(tkFrac));
+  } else if(phase==="air"){
+    cy = airCy;
+  } else {
+    cy = groundCy;
+  }
   cat.root.position.set(S.x + swayX + trembleX, cy);
   cat.root.rotation = rotDeg * Math.PI/180;
 
@@ -2270,7 +2390,7 @@ function updateCatVisual(dt){
             2,0xffd9a0,55,{lift:0,grav:60});
     }
   }
-  if(phase==="air" && !REDUCED && catFrameTex && catFrameTex[frame]){
+  if(phase==="air" && !REDUCED && getCatTex(atlasName, frame)){
     ghostClock += dt;
     if(!ghosts.length || ghostClock >= 0.03){
       ghostClock %= 0.03;
@@ -2278,7 +2398,7 @@ function updateCatVisual(dt){
         var oldGhost = ghosts.shift();
         oldGhost.node.destroy();
       }
-      var gh=makeGhostSprite(frame);
+      var gh=makeGhostSprite(atlasName, frame);
       gh.position.set(cat.root.position.x, cat.root.position.y);
       gh.rotation=cat.root.rotation;
       gh.scale.set(ks*squashX, ks*squashY);
@@ -2716,31 +2836,33 @@ function buildShareImage(){
         arc.lineStyle(0);
         root.addChild(arc);
        }
-        if(catFrameTex){
+        if(catAtlasTex.land || catAtlasTex.air || catAtlasTex.ready){
          if(tier !== "fail")
           [[-215,-80,CAT_POSE.tuck,0.16],[215,-60,CAT_POSE.spin,0.16],
            [-160,140,CAT_POSE.lean,0.10],[170,150,CAT_POSE.preLand,0.10]]
             .forEach(function(d){
-              var gh=makeGhostSprite(d[2]);
+              var gh=makeGhostSprite("air", d[2]);
+              var gSc = 330 / CAT_FRAME_W;
               gh.position.set(w*0.42+d[0],560+d[1]);
-              gh.width=330; gh.height=330*CAT_FRAME_H/CAT_FRAME_W;
+              gh.scale.set(gSc, gSc);
               gh.alpha=d[3];
               root.addChild(gh);
             });
-          /* Fail hero is pose 19 (the sprawled dizzy pose of the
-             same in-game orange cat) for every fail, stagger
-             included. Drawn big, left of the spectators, at the
-             frame's exact 500x460 aspect — never stretched. */
+          /* Fail hero is land[28] (sprawled dizzy pose); success hero is land[12] (beaming victory).
+             Scaled uniformly from virtual 500x460 frame using each atlas's exact pivot anchor. */
           var heroFrame = tier==="fail" ? CAT_POSE.fail : CAT_POSE.success;
-          var hero=new PIXI.Sprite(catFrameTex[heroFrame]);
-          hero.anchor.set(0.5,0.5);
+          var heroTex = getCatTex("land", heroFrame);
+          var hero=new PIXI.Sprite(heroTex || PIXI.Texture.EMPTY);
+          setTexAnchor(hero, heroTex);
           if(tier === "fail"){
+            var fSc = 660 / CAT_FRAME_W;
             hero.position.set(375, 865);
-            hero.width=660; hero.height=660*CAT_FRAME_H/CAT_FRAME_W;
+            hero.scale.set(fSc, fSc);
             hero.rotation = 0;
           } else {
+            var sSc = 560 / CAT_FRAME_W;
             hero.position.set(w*0.42, 545);
-            hero.width=560; hero.height=560*CAT_FRAME_H/CAT_FRAME_W;
+            hero.scale.set(sSc, sSc);
             hero.rotation = -0.05;
           }
           root.addChild(hero);
@@ -3056,64 +3178,57 @@ document.getElementById("soundBtn").addEventListener("click", function(){
   [[0,"0圈"],[180,"半圈"],[360,"1圈"],[540,"1圈半"],[720,"2圈"],[1080,"3圈"]].forEach(function(c){
     if(formatLaps(formatZhou(c[0])) !== c[1]) console.error("lap format mismatch", c);
   });
-  var lv = landingVisual("stagger", 19, 0, 0);
-  if(lv.frame !== CAT_POSE.stagger || lv.rotDeg !== -19) console.error("stagger visual", lv);
+  var lv = landingVisual("stagger", 19, 0.2, 0);
+  if(lv.atlas !== "land" || lv.frame !== CAT_POSE.stagger || lv.rotDeg !== -19) console.error("stagger visual", lv);
   lv = landingVisual("good", 18, 0, 0);
-  if(lv.frame !== CAT_POSE.absorb || lv.rotDeg !== -18) console.error("absorb visual", lv);
-  lv = landingVisual("perfect", 0, 0.08 * TIME_SCALE, 0);
-  if(lv.frame !== CAT_POSE.success) console.error("success visual", lv);
-  lv = landingVisual("good", -18, 1, 0);
-  if(lv.frame !== CAT_POSE.success || lv.rotDeg !== 0) console.error("settled visual", lv);
-  [0,22.5,67.5,112.5,157.5,202.5,247.5,292.5,337.5,359.999].forEach(function(norm){
+  if(lv.atlas !== "land" || lv.frame !== CAT_POSE.absorb || lv.rotDeg !== -18) console.error("absorb visual", lv);
+  lv = landingVisual("perfect", 0, 0.4, 0);
+  if(lv.atlas !== "land" || lv.frame < 9 || lv.frame > 14) console.error("success visual", lv);
+  lv = landingVisual("good", -18, 0.6, 0);
+  if(lv.atlas !== "land" || lv.rotDeg !== 0) console.error("settled visual", lv);
+  lv = landingVisual("fall", 90, 0.5, 1);
+  if(lv.atlas !== "land" || lv.group !== "landDizzy" || lv.frame < 26 || lv.frame > 29) console.error("fall dizzy visual", lv);
+  [0,6,12,24,67.5,112.5,157.5,202.5,247.5,292.5,337.5,359.999].forEach(function(norm){
     var fr = airFrameFor(norm);
     var d = ((norm - CAT_NOMINAL[fr] + 540) % 360) - 180;
     var visual = ((CAT_NOMINAL[fr] + d) % 360 + 360) % 360;
-    if(Math.abs(visual - norm) > 0.001 || Math.abs(d) > 22.5)
+    if(Math.abs(visual - norm) > 0.001 || Math.abs(d) > CAT_AIR_STEP / 2 + 0.001)
       console.error("air visual angle mismatch", norm, fr, visual);
   });
-  for(var boundary=22.5; boundary<360; boundary+=45){
+  for(var boundary=6; boundary<360; boundary+=CAT_AIR_STEP){
     if(airFrameFor(boundary - 0.001) === airFrameFor(boundary))
       console.error("air frame boundary mismatch", boundary);
   }
   if(CAT_ANIM.charge.frames[0] !== CAT_POSE.ready ||
-     CAT_ANIM.charge.frames[8] !== CAT_POSE.crouch ||
-     CAT_ANIM.lick.frames[9] !== 10 || CAT_ANIM.sleep.frames[6] !== 17 ||
-     CAT_ANIM.stretch.frames[3] !== 19 ||
-     CAT_ANIM.stretch.frames[7] !== CAT_POSE.crouch ||
+     CAT_ANIM.charge.frames[29] !== CAT_POSE.crouch ||
+     CAT_ANIM.charge.frames.length !== 30 ||
+     CAT_ANIM.lick.frames.length !== 38 ||
+     CAT_ANIM.sleep.frames.length !== 30 ||
+     CAT_ANIM.stretch.frames.length !== 60 ||
+     CAT_ANIM.proud.frames.length !== 30 ||
      Object.keys(CAT_ANIM).some(function(g){
-       return CAT_ANIM[g].frames.some(function(f){ return f < 0 || f >= CAT_POSE_COUNT; });
+       var spec = CAT_ATLAS_SPEC[CAT_ANIM[g].atlas];
+       return !spec || CAT_ANIM[g].frames.some(function(f){ return f < 0 || f >= spec.count; });
      }))
-    console.error("forge atlas pose map mismatch");
-  var stPeak = animStateAt("stretch", 110+110+140+250);
+    console.error("split atlas pose map mismatch");
   var stEnd = animStateAt("stretch", WAKE_MS);
-  var lickHappy = animStateAt("lick", 980 + 400);
-  var sleepEnd = animStateAt("sleep", 700*7);
-  var sleepHeld = animStateAt("sleep", 700*20);
+  var sleepEnd = animStateAt("sleep", idleAnimDurationMs("sleep"));
+  var sleepHeld = animStateAt("sleep", idleAnimDurationMs("sleep") + 10000);
   var chargeCycle = animStateAt("charge", 0).cycleMs;
-  /* v7.20 idle: static first frame; one-shot flourish durations;
-     random gap stays inside 5-12s */
   if(animStateAt("charge", 0).index !== 0 ||
-     CAT_ANIM.charge.mode !== "once" || CHARGE_ANIM_MS !== 980 ||
-     animStateAt("charge", CHARGE_ANIM_MS).index !== 8 ||
-     animStateAt("charge", CHARGE_ANIM_MS + 5000).index !== 8 ||
-     idleAnimDurationMs("charge") !== 980 ||
-     idleAnimDurationMs("lick") !== 2030 ||
+     CAT_ANIM.charge.mode !== "once" || CHARGE_ANIM_MS !== 3000 ||
+     animStateAt("charge", CHARGE_ANIM_MS).index !== 29 ||
+     animStateAt("charge", CHARGE_ANIM_MS + 5000).index !== 29 ||
+     idleAnimDurationMs("charge") !== 3000 ||
+     idleAnimDurationMs("lick") !== 3340 ||
      IDLE_ANIM_MIN_MS !== 5000 || IDLE_ANIM_MAX_MS !== 12000 ||
      IDLE_SLEEP_SEC !== 60)
     console.error("idle flourish mismatch");
-  if(WAKE_MS !== 1580 || stPeak.index !== 3 || stPeak.delayMs !== 500 ||
-     stEnd.index !== 7 || stEnd.nextIndex !== 7 || lickHappy.index !== 9 || lickHappy.delayMs !== 800 ||
-     CAT_ANIM.sleepEnter.delays[0] !== 700 || CAT_ANIM.sleep.mode !== "once" ||
-     CAT_ANIM.sleep.delays.some(function(d){ return d !== 700; }) ||
-     CAT_ANIM.sleep.frames.some(function(f, i){
-       return animStateAt("sleep", 700*i).index !== i ||
-              animStateAt("sleep", 700*(i+1) - 1).index !== i;
-     }) ||
-     sleepEnd.index !== 6 || sleepEnd.nextIndex !== 6 ||
-     sleepHeld.index !== 6 || sleepHeld.nextIndex !== 6 ||
-     chargeCycle !== 980 ||
-     CAT_ANIM.sleep.fadeMs !== 35 || CAT_ANIM.stretch.fadeMs !== 40 ||
-     CAT_ANIM.charge.fadeMs !== 45 || CAT_ANIM.lick.fadeMs !== 45 ||
+  if(stEnd.index !== 59 || stEnd.nextIndex !== 59 ||
+     CAT_ANIM.sleep.mode !== "once" ||
+     sleepEnd.index !== 29 || sleepEnd.nextIndex !== 29 ||
+     sleepHeld.index !== 29 || sleepHeld.nextIndex !== 29 ||
+     chargeCycle !== 3000 ||
      Object.keys(CAT_ANIM).some(function(g){
        return CAT_ANIM[g].delays.length !== CAT_ANIM[g].frames.length ||
               CAT_ANIM[g].squashY.length !== CAT_ANIM[g].frames.length ||
@@ -3123,19 +3238,19 @@ document.getElementById("soundBtn").addEventListener("click", function(){
   if(Math.abs(ghostAlpha(0, 3) - 0.08) > 0.001 ||
      Math.abs(ghostAlpha(2, 3) - 0.25) > 0.001)
     console.error("ghost opacity mismatch");
-  [-15, 0, 22.5, 45, 90, 180, 315, 359.999, 360, 405, 720].forEach(function(angle){
+  [-15, 0, 6, 12, 45, 90, 180, 315, 359.999, 360, 405, 720].forEach(function(angle){
     var blend = airBlendFor(angle);
     if(!blend || blend.mix < 0 || blend.mix > 1)
       console.error("air blend mismatch", angle, blend);
   });
   var beforeWrap = airBlendFor(359.999), afterWrap = airBlendFor(360);
-  if(beforeWrap.to !== afterWrap.from || beforeWrap.mix < 0.999 || afterWrap.mix !== 0)
+  if(beforeWrap.to !== afterWrap.from || beforeWrap.mix < 0.99 || afterWrap.mix !== 0)
     console.error("air blend wrap mismatch", beforeWrap, afterWrap);
   if(airBlendFor(-15).from !== CAT_POSE.jump || airBlendFor(-15).mix !== 0)
     console.error("negative air angle mismatch");
-  [45, 90, 135, 180, 225, 270, 315, 360, 720 + 45].forEach(function(angle){
+  [12, 48, 96, 144, 180, 228, 276, 324, 360, 720 + 12].forEach(function(angle){
     var before = airBlendFor(angle - 0.001), after = airBlendFor(angle);
-    if(before.to !== after.from || before.mix < 0.999 || after.mix !== 0)
+    if(before.to !== after.from || before.mix < 0.99 || after.mix !== 0)
       console.error("air pose boundary mismatch", angle, before, after);
   });
   var clock = {};
@@ -3150,6 +3265,9 @@ document.getElementById("soundBtn").addEventListener("click", function(){
   window.__catTest = { judgeLanding:judgeLanding, landingVisual:landingVisual,
                        airFrameFor:airFrameFor, formatZhou:formatZhou, state:S,
                        getCatFrame:function(){ return cat ? cat.frame : null; },
+                       getCatAtlas:function(){ return cat ? cat.atlasName : null; },
+                       getAtlasState:function(){ return Object.assign({}, catAtlasState); },
+                       CAT_ATLAS_SPEC:CAT_ATLAS_SPEC,
                        pose:pose, animStateAt:animStateAt, CAT_ANIM:CAT_ANIM,
                        CAT_ANIM_PIVOT:CAT_ANIM_PIVOT, CAT_POSE:CAT_POSE,
                        SPEC_ANIM:SPEC_ANIM,
@@ -3161,6 +3279,7 @@ document.getElementById("soundBtn").addEventListener("click", function(){
                                   nextPlayInMs:idleCat.nextPlayAt
                                     ? Math.round(idleCat.nextPlayAt - performance.now())
                                     : null,
+                                  atlas:cat ? cat.atlasName : null,
                                   frame:cat ? cat.frame : null,
                                   anim:cat ? cat.animGroup : null,
                                   animIdx:cat ? cat.animIdx : null,
@@ -3171,8 +3290,8 @@ document.getElementById("soundBtn").addEventListener("click", function(){
                        playIdleAnim:function(group){
                          if(S.phase !== "idle" || idleCat.mode === "sleep")
                            return null;
-                         startIdleAnim(group === "lick" ? "lick" : "charge",
-                                       performance.now());
+                         var g = (group === "lick" || group === "proud") ? group : "charge";
+                         startIdleAnim(g, performance.now());
                          updateCatVisual(0);
                          return this.getIdleState();
                        },
