@@ -1,0 +1,90 @@
+images/tail-base.png
+size: 282,373
+filter: Linear,Linear
+pma: false
+tail-base
+bounds: 0,0,282,373
+
+images/hind-leg-far.png
+size: 351,407
+filter: Linear,Linear
+pma: false
+hind-leg-far
+bounds: 0,0,351,407
+
+images/torso-far.png
+size: 436,672
+filter: Linear,Linear
+pma: false
+torso-far
+bounds: 0,0,436,672
+
+images/belly.png
+size: 957,702
+filter: Linear,Linear
+pma: false
+belly
+bounds: 0,0,957,702
+
+images/torso-near.png
+size: 1197,506
+filter: Linear,Linear
+pma: false
+torso-near
+bounds: 0,0,1197,506
+
+images/ear-right.png
+size: 341,366
+filter: Linear,Linear
+pma: false
+ear-right
+bounds: 0,0,341,366
+
+images/ear-left.png
+size: 271,227
+filter: Linear,Linear
+pma: false
+ear-left
+bounds: 0,0,271,227
+
+images/head.png
+size: 665,686
+filter: Linear,Linear
+pma: false
+head
+bounds: 0,0,665,686
+
+images/hind-leg-near.png
+size: 240,446
+filter: Linear,Linear
+pma: false
+hind-leg-near
+bounds: 0,0,240,446
+
+images/tail-mid.png
+size: 391,207
+filter: Linear,Linear
+pma: false
+tail-mid
+bounds: 0,0,391,207
+
+images/tail-tip.png
+size: 324,196
+filter: Linear,Linear
+pma: false
+tail-tip
+bounds: 0,0,324,196
+
+images/front-paw-lower.png
+size: 390,390
+filter: Linear,Linear
+pma: false
+front-paw-lower
+bounds: 0,0,390,390
+
+images/front-paw-upper.png
+size: 258,171
+filter: Linear,Linear
+pma: false
+front-paw-upper
+bounds: 0,0,258,171
