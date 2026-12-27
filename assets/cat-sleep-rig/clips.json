@@ -1,0 +1,6 @@
+{
+  "sleep": {
+    "duration": 2.5,
+    "loop": true
+  }
+}

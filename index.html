@@ -508,6 +508,8 @@
      even when external requests fail or hardware acceleration is off —
      both previously left a cat-less stage. -->
 <script src="assets/canvas-engine.js"></script>
+<script src="assets/cat-sleep-rig/rig-data.js"></script>
+<script src="assets/spine-sleep-rig.js"></script>
 <script src="assets/gsap.min.js"></script>
 <script>
 (function(){
@@ -745,8 +747,17 @@ function idleAnimDurationMs(group){
   animSequence(CAT_ANIM[group]);
   return CAT_ANIM[group]._total;
 }
+var SLEEP_RIG_FADE_MS = 180;
+var WAKE_ROLLBACK_FRAMES = [28, 25, 22, 20, 18, 16, 14, 13];
+var WAKE_ROLLBACK_MS = 360;
+var WAKE_RIG_FADEOUT_MS = 110;
+function sleepIntroMs(){
+  return Math.max(0, idleAnimDurationMs("sleep") - 220);
+}
 var idleCat = { mode:"ready", since:performance.now(), elapsed:0,
                 wakeStart:0, wakeUntil:0, wakeHeld:false,
+                wakeRollMs:0, wakeFromRig:false, wakeRigFreezeT:0,
+                sleepRigActive:false, sleepRigStartMs:0, sleepRigFallback:false,
                 nextZzz:0, zzzStep:0, chargeAnimMs:0,
                 playGroup:null, playStart:0, playUntil:0, nextPlayAt:0 };
 function scheduleIdleAnim(now){
@@ -760,8 +771,16 @@ function startIdleAnim(group, now){
 function resetIdleCat(){
   idleCat.mode = "ready"; idleCat.since = performance.now();
   idleCat.elapsed = 0; idleCat.wakeStart = 0; idleCat.wakeUntil = 0;
-  idleCat.wakeHeld = false; idleCat.nextZzz = 0; idleCat.zzzStep = 0;
+  idleCat.wakeHeld = false; idleCat.wakeRollMs = 0;
+  idleCat.wakeFromRig = false; idleCat.wakeRigFreezeT = 0;
+  idleCat.sleepRigActive = false; idleCat.sleepRigStartMs = 0;
+  idleCat.sleepRigFallback = false;
+  idleCat.nextZzz = 0; idleCat.zzzStep = 0;
   idleCat.playGroup = null; idleCat.playStart = 0; idleCat.playUntil = 0;
+  if(cat && cat.sleepRig){
+    cat.sleepRig.setOpacity(0);
+    cat.sprite.visible = true;
+  }
   scheduleIdleAnim(idleCat.since);
 }
 /* Any non-hold operation (sound/help/demo/…) restarts the idle
@@ -797,12 +816,17 @@ function updateIdleCat(){
   if(idleCat.elapsed >= 20){
     loadCatAtlas("sleep");
     loadCatAtlas("wake");
+    if(cat && cat.sleepRig) cat.sleepRig.load();
   }
   if(idleCat.elapsed >= IDLE_SLEEP_SEC){
     if(idleCat.mode !== "sleep"){
       loadCatAtlas("sleep");
       loadCatAtlas("wake");
+      if(cat && cat.sleepRig) cat.sleepRig.load();
       idleCat.mode = "sleep";
+      idleCat.sleepRigActive = false;
+      idleCat.sleepRigStartMs = 0;
+      idleCat.sleepRigFallback = false;
       idleCat.playGroup = null;   /* sleep cancels any flourish */
       idleCat.nextZzz = now; idleCat.zzzStep = 0;
       setHold("Z", "叫醒我", "撳一下，伸完懶腰先蓄力");
@@ -1067,10 +1091,20 @@ function pressStart(){
     holdBtn.classList.add("pressed");
   } else if(S.phase === "idle" && idleCat.mode === "sleep"){
     /* asleep: lazy stretch + yawn first, never jump straight from the press;
-       holding through flows into charging once it finishes */
+       holding through flows into charging once it finishes. If the cat is
+       currently belly-up (on the Spine sleep rig or past the side-roll frame),
+       prepend a brief roll-back to curled loaf (sleep f13, matching wake f00)
+       so the transition from belly-up -> stretch is continuous with no snap. */
     S.pressed = true; idleCat.wakeHeld = true;
+    var rigShowing = !!(cat && cat.sleepRig && cat.sleepRig.node.visible);
+    var bellyUp = rigShowing || idleCat.sleepRigActive ||
+      (cat && cat.animGroup === "sleep" && cat.animIdx >= 16);
+    var hasSleepRoll = !!(catAtlasTex.sleep && catAtlasTex.sleep.length >= 29);
+    idleCat.wakeFromRig = rigShowing;
+    idleCat.wakeRigFreezeT = rigShowing ? cat.sleepRig.timeSec : 0;
+    idleCat.wakeRollMs = (bellyUp && hasSleepRoll) ? WAKE_ROLLBACK_MS : 0;
     idleCat.wakeStart = performance.now();
-    idleCat.wakeUntil = idleCat.wakeStart + WAKE_MS;
+    idleCat.wakeUntil = idleCat.wakeStart + idleCat.wakeRollMs + WAKE_MS;
     setPhaseUI("waking"); holdBtn.classList.add("pressed");
     spawnComic("哈欠～", S.x - catSize()*0.45, groundY() - catSize()*1.25,
       0xe04e2e, -0.08, 0.9);
@@ -1818,6 +1852,7 @@ function loadCatAtlas(name, onDone){
 function startLazyCatAtlases(){
   if(catP2Started) return;
   catP2Started = true;
+  if(cat && cat.sleepRig) cat.sleepRig.load();
   var p2 = ["lick", "proud", "sleep", "wake"];
   var idx = 0;
   function next(){
@@ -1864,7 +1899,26 @@ function makeSpriteCat(){
   sprite.tint = 0xfff3e2;           /* warm scene light */
   sprite.anchor.set(0.5, 0.5);
   root.addChild(sprite);
-  var obj = { root:root, sprite:sprite, fadeSprite:fadeSprite,
+  var sleepRig = (window.SpineSleepRig && typeof window.SpineSleepRig.create === "function")
+    ? window.SpineSleepRig.create({
+        basePath: "assets/cat-sleep-rig",
+        clipName: "sleep",
+        tint: 0xfff3e2,
+        onError: function(){
+          var wasRig = idleCat.sleepRigActive;
+          idleCat.sleepRigActive = false;
+          idleCat.sleepRigFallback = true;
+          sprite.visible = true;
+          sprite.alpha = 1;
+          if(wasRig && obj){
+            obj.clockGroup = "sleep";
+            obj.clockMs = idleAnimDurationMs("sleep");
+          }
+        }
+      })
+    : null;
+  if(sleepRig) root.addChild(sleepRig.node);
+  var obj = { root:root, sprite:sprite, fadeSprite:fadeSprite, sleepRig:sleepRig,
     atlasName:"ready", frame:0,
     animGroup:null, animIdx:-1, animPos:0, animState:null,
     pivotDx:0, pivotDy:0, fadePivotDx:0, fadePivotDy:0,
@@ -2174,13 +2228,37 @@ function updateCatVisual(dt){
     cat.fadeSprite.visible = false; cat.airBlend = false;
   }
 
+  var rigOpacity = 0;
+  var rigEvalOk = false;
+
   if(phase==="waking"){
-    /* 60f wake-60f-v3: stir -> big stretch & yawn -> fur shake -> alert ready */
-    animGroup = "stretch";
-    animState = visualAnimState(cat, "stretch",
-      Math.max(0, performance.now() - idleCat.wakeStart));
-    var stretchSq = animSquash(animState);
-    squashX = stretchSq.x; squashY = stretchSq.y;
+    /* Optional roll-back from belly-up sleep -> curled loaf (sleep f13,
+       IoU 0.9836 with wake f00), then 60f wake-60f-v3 stretch & yawn. */
+    var wakeElapsed = Math.max(0, performance.now() - idleCat.wakeStart);
+    if(idleCat.wakeRollMs > 0 && wakeElapsed < idleCat.wakeRollMs){
+      var rIdx = Math.min(
+        WAKE_ROLLBACK_FRAMES.length - 1,
+        Math.floor((wakeElapsed / idleCat.wakeRollMs) * WAKE_ROLLBACK_FRAMES.length)
+      );
+      atlasName = "sleep";
+      frame = WAKE_ROLLBACK_FRAMES[rIdx];
+      if(idleCat.wakeFromRig && cat.sleepRig && cat.sleepRig.isReady() && wakeElapsed < WAKE_RIG_FADEOUT_MS){
+        var outFrac = clamp(wakeElapsed / WAKE_RIG_FADEOUT_MS, 0, 1);
+        rigEvalOk = cat.sleepRig.evaluate(idleCat.wakeRigFreezeT, 1 - easeInOutCubic(outFrac));
+        if(rigEvalOk) rigOpacity = 1 - easeInOutCubic(outFrac);
+      }
+    } else {
+      animGroup = "stretch";
+      animState = visualAnimState(cat, "stretch",
+        Math.max(0, wakeElapsed - idleCat.wakeRollMs));
+      var stretchSq = animSquash(animState);
+      squashX = stretchSq.x; squashY = stretchSq.y;
+      if(idleCat.wakeFromRig && idleCat.wakeRollMs === 0 && cat.sleepRig && cat.sleepRig.isReady() && wakeElapsed < 160){
+        var directFade = clamp(wakeElapsed / 160, 0, 1);
+        rigEvalOk = cat.sleepRig.evaluate(idleCat.wakeRigFreezeT, 1 - easeInOutCubic(directFade));
+        if(rigEvalOk) rigOpacity = 1 - easeInOutCubic(directFade);
+      }
+    }
   } else if(phase==="idle"||phase==="tutorial"){
     bob = 0;   /* feet stay planted on the dirt; breathing is squash only */
     if(phase==="idle" && idleCat.mode !== "sleep" && idleCat.playGroup){
@@ -2196,15 +2274,52 @@ function updateCatVisual(dt){
       var playSq = animSquash(animState);
       squashX = playSq.x; squashY = playSq.y;
     } else if(phase==="idle" && idleCat.mode === "sleep"){
-      /* 30f sleep-30f-v2 once (doze -> loaf -> curl -> side -> roll -> belly),
-         then breathe gently on the held belly-bliss tail frame. */
+      /* Settle-in (sleep f00..f29: loaf -> curl -> side -> belly-up),
+         then hand off seamlessly at f29 (IoU 0.9835) to the 13-bone
+         Spine 4.2 skeletal rig (cat-sleep-v4) for living belly-breathing.
+         If the rig is not ready, failed to load, or errors at runtime,
+         fall back automatically to the original sleep atlas frame loop. */
       var stMs = Math.max(0, idleCat.elapsed - IDLE_SLEEP_SEC) * 1000;
       stMs = REDUCED ? stMs * 0.5 : stMs;
-      animGroup = "sleep";
-      animState = visualAnimState(cat, "sleep", stMs);
-      var sleepSq = animSquash(animState);
-      var sleepBreath = Math.sin(t * 3) * (REDUCED ? 0.0035 : 0.01);
-      squashX = sleepSq.x - sleepBreath * 0.85; squashY = sleepSq.y + sleepBreath;
+      var introMs = sleepIntroMs();
+      var hasSleepAtlas = !!(catAtlasTex.sleep && catAtlasTex.sleep.length >= 30);
+      var rigReady = !!(cat.sleepRig && cat.sleepRig.isReady());
+      var introReached = !hasSleepAtlas ||
+        (stMs >= introMs && (cat.clockGroup !== "sleep" || cat.clockMs >= introMs - 140 || stMs >= introMs + 1500));
+      if(rigReady && introReached){
+        if(!idleCat.sleepRigActive){
+          idleCat.sleepRigActive = true;
+          idleCat.sleepRigStartMs = stMs;
+          idleCat.sleepRigFallback = false;
+        }
+        var rigElapsedMs = Math.max(0, stMs - idleCat.sleepRigStartMs);
+        var rigFade = clamp(rigElapsedMs / SLEEP_RIG_FADE_MS, 0, 1);
+        rigEvalOk = cat.sleepRig.evaluate(rigElapsedMs / 1000, 1);
+        if(rigEvalOk){
+          rigOpacity = easeInOutCubic(rigFade);
+          /* Keep sleep f29 as the cross-fade base while rigOpacity < 1 */
+          atlasName = "sleep";
+          frame = 29;
+          squashX = 1; squashY = 1;
+        } else {
+          /* Runtime evaluation error: fall back cleanly on this exact frame */
+          if(idleCat.sleepRigActive){
+            cat.clockGroup = "sleep";
+            cat.clockMs = idleAnimDurationMs("sleep");
+          }
+          idleCat.sleepRigActive = false;
+          idleCat.sleepRigFallback = true;
+        }
+      }
+      if(!rigEvalOk){
+        idleCat.sleepRigActive = false;
+        if(stMs >= introMs) idleCat.sleepRigFallback = true;
+        animGroup = "sleep";
+        animState = visualAnimState(cat, "sleep", stMs);
+        var sleepSq = animSquash(animState);
+        var sleepBreath = Math.sin(t * 3) * (REDUCED ? 0.0035 : 0.01);
+        squashX = sleepSq.x - sleepBreath * 0.85; squashY = sleepSq.y + sleepBreath;
+      }
     } else {
       /* ready/opening pose: ready-30f-v5 FIRST frame, held perfectly still */
       animGroup = "charge";
@@ -2297,6 +2412,24 @@ function updateCatVisual(dt){
   if(cat.fadeSprite.visible && !cat.airBlend)
     cat.fadeSprite.rotation = cat.fadeRotation - rotDeg * Math.PI/180;
 
+  if(cat.sleepRig){
+    if(rigOpacity > 0.001 && rigEvalOk && cat.sleepRig.isReady()){
+      var rigScale = k * window.SpineSleepRig.RIG_TO_FRAME_SCALE;
+      cat.sleepRig.node.position.set(0, CAT_ANIM_BOTTOM * k * squashY);
+      cat.sleepRig.node.scale.set(rigScale * squashX, rigScale * squashY);
+      cat.sleepRig.setOpacity(rigOpacity);
+      if(rigOpacity >= 0.999){
+        cat.sprite.visible = false;
+        cat.fadeSprite.visible = false;
+      } else {
+        cat.sprite.visible = true;
+      }
+    } else {
+      cat.sleepRig.setOpacity(0);
+      cat.sprite.visible = true;
+    }
+  }
+
   var trembleX=0, trembleY=0;
   if(phase==="charging" && S.power>S.sweetHi && !REDUCED){
     var over=Math.min(1,(S.power-S.sweetHi)/22);
@@ -2329,8 +2462,8 @@ function updateCatVisual(dt){
      its height stays readable in the air. */
   var hgt=clamp((gy-S.y+Math.max(0,-pose.landY))/(H*0.55),0,1);
   var chargeSpread = phase==="charging" ? 1 + (S.power/100)*0.16
-    : (animGroup==="lick" ? 0.80 : animGroup==="sleep" ? 1.02
-     : animGroup==="stretch" ? 0.95 : animGroup==="charge" ? 1.04 : 1);
+    : (animGroup==="lick" ? 0.80 : (animGroup==="sleep" || (phase==="idle" && idleCat.mode==="sleep")) ? 1.02
+     : (animGroup==="stretch" || phase==="waking") ? 0.95 : animGroup==="charge" ? 1.04 : 1);
   var shW=size*(2.30-hgt*0.90)*chargeSpread;
   catShadow.position.set(S.x+size*(0.02+hgt*0.34), feetY+2+hgt*3);
   catShadow.width=shW; catShadow.height=shW*0.30;
@@ -3300,6 +3433,32 @@ document.getElementById("soundBtn").addEventListener("click", function(){
                          idleCat.since = performance.now() - sec*1000;
                          updateIdleCat(); updateCatVisual(0);
                          return this.getIdleState();
+                       },
+                       getSleepRigState:function(){
+                         var info = cat && cat.sleepRig ? cat.sleepRig.getInfo() : null;
+                         return { rig: info,
+                                  sleepRigActive: idleCat.sleepRigActive,
+                                  sleepRigFallback: idleCat.sleepRigFallback,
+                                  wakeRollMs: idleCat.wakeRollMs,
+                                  wakeFromRig: idleCat.wakeFromRig,
+                                  spriteVisible: cat ? cat.sprite.visible : null,
+                                  fadeVisible: cat ? cat.fadeSprite.visible : null };
+                       },
+                       forceSleepRigFallback:function(flag){
+                         if(!cat || !cat.sleepRig) return null;
+                         cat.sleepRig.forceFallback = !!flag;
+                         if(flag){
+                           cat.sleepRig.setOpacity(0);
+                           cat.sprite.visible = true;
+                           cat.sprite.alpha = 1;
+                         }
+                         updateCatVisual(0);
+                         return this.getSleepRigState();
+                       },
+                       simulateSleepRigDrawError:function(){
+                         if(!cat || !cat.sleepRig) return null;
+                         cat.sleepRig.simulateDrawError = true;
+                         return true;
                        } };
 })();
 
